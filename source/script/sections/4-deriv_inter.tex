@@ -1,0 +1,432 @@
+\section{Numerical Derivatives and Interpolation}
+\thispagestyle{plain}
+
+The derivative of a function $f: \mathbb{R} \to \mathbb{R}$
+at $x \in \mathbb{R}$ is defined as
+
+\begin{equation}
+    f'(x) := \lim_{\delta \to 0} \frac{f(x+\delta)-f(x)}{\delta}
+\end{equation}
+
+and I assume you to be familiar with various \textit{symbolic} differentiation
+rules, e.g. $\frac{d\sin}{dx}(x) = \cos(x)$.
+
+Consider the function $f$ is the output of a (possibly complex) computer program - how
+would you calculate the derivative? There are two general options:
+
+\begin{itemize}
+    \item \textbf{finite differencing}: one approximates the derivative at a given point $x$ based on evaluations of $f$
+    \item \textbf{automatic differentiation}: the primitive building blocks of the program come with pre-implemented derivatives,
+    the chain rule is applied to differentiate $f$
+\end{itemize}
+
+Details on automatic differentiation - the backbone of modern machine 
+learning - can be found in Sec. \ref{app:autodiff} in the appendix.
+Here we focus on \textbf{finite differencing}.
+
+\bluebox{\textbf{Aim:} Approximate $f'(x)$ based on evaluations of $f$.}
+
+Such approximations can be derived based on Taylor expansion.
+
+\subsection{Taylor expansion}
+
+In the vicinity of a point, Taylor expansion approximates a function with a polynomial.
+
+Let $I \subset \mathbb{R}$ and $x_0$ an inner point of $I$. Consider a function $f: \mathbb{R} \to \mathbb{R}$
+which is $n$ times continuously differentiable on $I$ and $n+1$ times differentiable inside $I$.
+
+For all $x \in I$ we can Taylor expand
+
+\begin{equation}
+    f(x) = T_n(x) + R_n(x)
+\end{equation}
+
+where $T_n$ is the degree-$n$ polynomial
+
+\begin{equation}
+    T_n(x) = \sum_{k = 0}^{n} \frac{f^{(k)}(x_0)}{k!} (x - x_0)^k
+\end{equation}
+
+and $R_n(x)$ is a remainder, in \textit{Lagrange form} given by
+
+\begin{equation}
+    R_n(x) = \frac{f^{(n+1)}(\eta)}{(n+1)!}(x-x_0)^{n+1} \in \mathcal{O}(|x-x_0|^{n+1}), \quad \eta \in [x_0, x]
+\end{equation}
+
+where we used Landaus big-$\mathcal{O}$ notation.
+
+\greybox{\textbf{Landau notation}:
+\begin{itemize}
+    \item little $o$: $f \in o(g) \iff \lim_{x \to a} \left| \frac{f(x)}{g(x)} \right| = 0$ ($f$ grows slower than $g$)
+    \item big $\mathcal{O}$: $f \in \mathcal{O}(g) \iff \limsup_{x \to a} \left| \frac{f(x)}{g(x)} \right| < \infty$ ($f$ grows at most as fast as $g$)
+\end{itemize}
+}
+
+Consider $x = x_0 + \Delta x$, then we compactly write
+
+\begin{equation}
+    \boxed{
+    f(x_0 + \Delta x) = \sum_{k = 0}^{n} \frac{f^{(k)}(x_0)}{k!} \Delta x^k + \mathcal{O}(\Delta x^{n+1})
+    }
+\end{equation}
+
+The interpolation error is of order $n+1$.
+
+\subsection{Finite differencing}
+
+Let us discretize a function $f:\mathbb{R} \to \mathbb{R}$ to a grid of evaluations $f_i = f(x_i)$ at points
+$x_i$ with $x_{i+1} = x_{i} + \Delta x$. We will denote $f'_i \equiv \frac{df}{dx}(x_i), f''_i \equiv \frac{d^2f}{dx^2}(x_i),...$
+
+\subsubsection{Derivation of finite differencing formulas from Taylor expansion}
+
+By Taylor expansion, we can derive finite difference formulas for the derivatives.
+
+\begin{itemize}
+    \item By a forward Taylor expansion up to first order
+            \begin{equation}
+                f_{i+1} = f_{i} + \Delta x \, f'_i + \mathcal{O}(\Delta x^2) \quad \rightarrow \quad f'_i = \frac{f_{i+1} - f_{i}}{\Delta x} + \mathcal{O}(\Delta x)
+            \end{equation}
+          we yield the \textbf{first order forward difference} formula.
+    \item Likewise,
+        \begin{equation}
+            f_{i-1} = f_{i} - \Delta x \, f'_i + \mathcal{O}(\Delta x^2) \quad \rightarrow \quad f'_i = \frac{f_{i} - f_{i-1}}{\Delta x} + \mathcal{O}(\Delta x)
+        \end{equation}
+          yields the \textbf{first order backward difference} formula.
+\end{itemize}
+
+By considering more evaluation points, we can reach higher orders in the \textit{truncation error}:
+
+\begin{equation}
+    \left. \begin{matrix}
+        f_{i+1} = f_{i} + \Delta x \, f'_i + \frac{1}{2} f''_i \Delta x^2 + \mathcal{O}(\Delta x^3) \\
+        f_{i-1} = f_{i} - \Delta x \, f'_i + \frac{1}{2} f''_i \Delta x^2 + \mathcal{O}(\Delta x^3)
+    \end{matrix} \right\} \rightarrow f'_i = \frac{f_{i+1} - f_{i-1}}{2 \Delta x} + \mathcal{O}(\Delta x^2)
+\end{equation}
+
+here the \textbf{second order central difference} formula.
+
+We can also derive approximations for \textbf{higher-order derivatives}
+
+\begin{equation}
+    \begin{gathered}
+        \left. \begin{matrix}
+            f_{i+1} = f_{i} + \Delta x \, f'_i + \frac{1}{2} f''_i \Delta x^2 + \frac{1}{6} f'''_i \Delta x^3 + \mathcal{O}(\Delta x^4) \\
+            f_{i-1} = f_{i} - \Delta x \, f'_i + \frac{1}{2} f''_i \Delta x^2 - \frac{1}{6} f'''_i \Delta x^3 + \mathcal{O}(\Delta x^4)
+        \end{matrix} \right\} \\
+        \rightarrow f''_i = \frac{f_{i+1} - 2 f_{i}  + f_{i-1}}{\Delta x^2} + \mathcal{O}(\Delta x^2)
+    \end{gathered}
+\end{equation}
+
+\subsubsection{Truncation vs. floating point errors}
+
+We would like to choose a small $\Delta x$ to reduce the truncation error. However, for very
+small $\Delta x$ cancellation occurs (as we subtract very similar numbers,
+e.g. $f_{i+1}$ and $f_{i}$, magnified by dividing by a small number) 
+and the error in our approximation is dominated by the floating 
+point error (see e.g. Fig. 3 in \cite{baydin18} and \cite{sauer25}).
+
+Let us consider the \textbf{central difference formula} and assume
+floating point representations
+
+\begin{equation}
+    \hat{f}_i = f_i + \epsilon_i, \quad \text{assume} \, |\epsilon_i| \leq \epsilon_\text{mach}
+\end{equation}
+
+such that
+
+\begin{equation}
+    f'_i = \frac{\hat{f}_{i+1} - \epsilon_{i + 1} - \hat{f}_{i-1} + \epsilon_{i - 1}}{2 \Delta x} + \mathcal{O}(\Delta x^2) = \frac{\hat{f}_{i+1} - \hat{f}_{i-1}}{2 \Delta x} + \mathcal{O}(\Delta x^2) + \frac{\epsilon_{i - 1} - \epsilon_{i + 1}}{2\Delta x}
+\end{equation}
+
+where by our assumption $\epsilon_{i - 1} - \epsilon_{i + 1} \leq 2\epsilon_\text{mach}$
+
+\begin{equation}
+    \underbrace{f'_i}_{\text{exact derivative}} = \underbrace{\frac{\hat{f}_{i+1} - \hat{f}_{i-1}}{2 \Delta x}}_{\text{finite difference}} + \underbrace{\mathcal{O}(\Delta x^2)}_{\text{truncation error}} + \underbrace{\mathcal{O}(\frac{\epsilon_\text{mach}}{\Delta x})}_{\text{floating point error}}
+\end{equation}
+
+\greybox{\textbf{Task to the reader:} Show that the error term is minimal for $\Delta x \sim \epsilon_\text{mach}^{1/3}$.}
+
+\subsection{Discretize and solve - the power of finite differencing}
+
+Scientific principles are typically captured in the form of differential equations, for 
+instance the diffusion equation in two dimensions
+
+\begin{equation}
+    \partial_t u = K \, (\partial_x^2 + \partial_y^2) u
+\end{equation}
+
+Finite differencing is the simplest option for solving such equations. The two principal
+discretization options across the independent variables are
+
+\begin{itemize}
+    \item discretize onto a grid
+    \item discretize into an iteration
+\end{itemize}
+
+Spatial variables are typically discretized onto a grid and time is discretized into
+an iteration. For the 2D diffusion equation above, we discretize space into a regular
+$2D$ grid $u_{ij} = u(x_i,y_j)$ 
+
+\begin{equation}
+    K \, ((\partial_x^2 + \partial_y^2) u)_{ij} \approx K \, \left( \frac{u_{i+1,j} - 2 u_{ij} + u_{i-1,j}}{\Delta x^2} + \frac{u_{i,j+1} - 2 u_{ij} + u_{i,j-1}}{\Delta y^2} \right)
+\end{equation}
+
+and time into an explicit iteration
+
+\begin{equation}
+    \partial_t u_{ij}^{(n)} \approx \frac{u_{ij}^{(n+1)} - u_{ij}^{(n)}}{\Delta t} \approx K \, ((\partial_x^2 + \partial_y^2) u)_{ij}^{(n)} \quad \rightarrow \quad u_{ij}^{(n+1)} \approx u_{ij}^{(n)} + \Delta t \, K \, ((\partial_x^2 + \partial_y^2) u)_{ij}^{(n)}
+\end{equation}
+
+so together with our spatial finite difference approximation, we obtain the explicit finite difference scheme
+
+\begin{equation}
+    u_{ij}^{(n+1)} \approx u_{ij}^{(n)} + \Delta t \, K \, \left( \frac{u^{(n)}_{i+1,j} - 2 u^{(n)}_{ij} + u^{(n)}_{i-1,j}}{\Delta x^2} + \frac{u^{(n)}_{i,j+1} - 2 u^{(n)}_{ij} + u^{(n)}_{i,j-1}}{\Delta y^2} \right)
+\end{equation}
+
+which is started from some initial conditions $u_{ij}^{(0)} = u_{ij}(t = t_0)$.
+
+\subsection{Interpolation}
+Consider we have data points $f_i = f(x_i), i = 0,..,m$ and would like to 
+find a polynomial $p \in \Pi_m$ passing through those points $p(x_i) = f(x_i)$.
+
+\bluebox{\textbf{Theorem of Polynomial Interpolation:} Let $(x_0, f_0),... , (x_m, f_m)$ be $m+1$ points in the
+plane with distinct $x_i$. Then there exists one and only one polynomial $p$ of degree $m$ or
+less that satisfies $p(x_i) = f_i$ for $i = 0,...,m$. See \cite[Theorem 2.3]{sauer25}.}
+
+In fluid simulations, for instance,
+we might deal with cell-centered fluid quantities and would like to interpolate to the
+cell boundaries to calculate intercell fluxes.
+
+\subsubsection{Evaluating polynomials efficiently - Horner scheme}
+
+Let us start with the efficient evaluation of polynomials.
+
+Consider $p \in \Pi_m$, so
+
+\begin{equation}
+    p(x) = b_0 + b_1 x + b_2 x^2 + ... + b_m x^m
+\end{equation}
+
+We could obtain all the powers $(x^2,...,x^m)$ by $m-1$ multiplications
+and could then evaluate $p(x)$ with another $m$ multiplications
+of the powers with the coefficients, in total $2m - 1$ multiplications
+(and $m$ computationally cheaper additions).
+
+We can rewrite polynomials to reduce the number of multiplications
+
+\begin{itemize}
+    \item $p(x) = b_0 + b_1 x + b_2 x^2 = b_0 + (b_1 + b_2 x) x$ ($m = 2$, $2$ multiplications, $2$ additions)
+    \item $p(x) = b_0 + b_1 x + b_2 x^2 + b_3 x^3 = b_0 + (b_1 + (b_2 + b_3 x) x) x$ ($m = 3$, $3$ multiplications, $3$ additions)
+    \item $\vdots$
+    \item $p(x) = (\dots (b_m x + b_{m-1})x + \dots )$ ($m$ multiplications, $m$ additions)
+\end{itemize}
+
+- only $m$ multiplication are necessary in the \textbf{Horner scheme}.
+
+The Horner scheme can be implemented in the recurrent form
+
+\begin{equation}
+    z_j = b_j + x z_{j+1}, z_m = b_m \quad \rightarrow \quad z_0 = p(x)
+\end{equation}
+
+\subsubsection{Lagrange interpolation}
+
+The simplest interpolation scheme is obtained based on Lagrange
+polynomials
+
+\begin{equation}
+    l_j(x) = \prod_{k = 0, k \neq j}^{m} \frac{x-x_k}{x_j - x_k} \quad \rightarrow \quad l_j(x_i) = \delta_{ij} = \begin{cases}
+        1, &i = j, \\
+        0, &i \neq j
+    \end{cases}
+\end{equation}
+
+designed such that $l_j$ is $1$ on $x_j$ but zero on all other supporting points.
+
+The interpolation becomes trivial
+
+\begin{equation}
+    p(x) = f(x_0) l_0(x) + f(x_1) l_1(x) + \dots + f(x_m) l_m(x)
+\end{equation}
+
+\redbox{\textbf{Problems:} 
+\begin{itemize}
+    \item The computational cost of evaluating the Lagrange polynomial is $\mathcal{O}(m^2)$.
+    \item Cancellation problems in the evaluation of $l_j$.
+    \item One cannot simply add new points $x_i$ without recomputing all base functions.
+\end{itemize}}
+
+\subsubsection{Newton interpolation}
+
+Consider the Newton base
+
+\begin{equation}
+    n_0 := 1, \quad n_j := (x-x_0) \cdot \dots \cdot (x - x_{j-1}), j = 1,...,m, \quad \text{short:} \, n_j(x) = \prod_{i = 0}^{j - 1} (x-x_i)
+\end{equation}
+
+and construct the polynomial as
+
+\begin{equation}
+    p(x) = \sum_{j=0}^{m} d_j n_j(x)
+\end{equation}
+
+This construction has two advantages:
+
+\begin{itemize}
+    \item $p$ can be evaluated in $m$ multiplications with a modified Horner scheme
+    \begin{equation}
+        z_m = d_m, z_j = d_j + (x - x_j) z_{j+1} \quad \rightarrow \quad z_0 = p(x)
+    \end{equation}
+    \item the base functions $n_j$ evaluate to zero for all evaluation points $x_i$ with $i = 0, ..., j-1$ (a product is zero when one of the factor is zero)
+\end{itemize}
+
+This second advantage is crucial. It means that our interpolation goal
+
+\begin{equation}
+    p(x_i) = f(x_i) = f_i, \quad i = 0,...,m, \quad p \in \Pi_m
+\end{equation}
+
+leads to a lower triangular system
+
+\begin{equation}
+    \left(\begin{array}{ccc}
+    n_0\left(x_0\right) & & \\
+    \vdots & \ddots & \\
+    n_0\left(x_m\right) & \ldots & n_m\left(x_m\right)
+    \end{array}\right)\left(\begin{array}{c}
+    d_0 \\
+    \vdots \\
+    d_m
+    \end{array}\right)=\left(\begin{array}{c}
+    f\left(x_0\right) \\
+    \vdots \\
+    f\left(x_m\right)
+    \end{array}\right)
+\end{equation}
+
+which could be solved bottom down in $\mathcal{O}(m^2)$.
+
+\subsubsubsection{Newton divided differences}
+
+The coefficients can be determined more 
+efficiently using divided differences
+
+\begin{equation}
+    d_j = [x_0,...,x_j] f
+\end{equation}
+
+where for $j<i$ we recursively define
+
+\begin{equation}
+    \begin{aligned}
+        \left[x_j\right]f & = f_j, \\
+        \left[x_j, \ldots, x_i\right] f &=\frac{\left[x_{j+1}, \ldots, x_i\right] f-\left[x_j, \ldots, x_{i-1}\right] f}{x_i-x_j}
+    \end{aligned}
+\end{equation}
+
+\subsubsection{Interpolation error}
+
+Consider we interpolate an $m+1$ times continuously 
+differentiable function $f$ on a closed interval $[a,b]$ ($f \in C^{m+1}[a,b]$)
+with an $m$-th order polynomial $p_m \in \Pi_m$ on
+$m + 1$ distinct points $x_0,...,x_m$
+(such that $p(x_i) = f(x_i)$).
+
+By Newton interpolation, $p_m$ is given by ($x \in I$)
+
+\begin{equation}
+    p_m(x) = \sum_{j=0}^{m}  \left( [x_0,...,x_j] f \, \prod_{i = 0}^{j-1} (x - x_i) \right)
+\end{equation}
+
+Consider a polynomial $p_{m+1}$ which also interpolates $f$ at $x_{m+1} := x$ ($p_{m+1}(x) = f(x)$).
+By Newton interpolation, $p_{m+1}$ is given by
+
+\begin{equation}
+    \begin{aligned}
+        p_{m+1}(\zeta) &= \sum_{j=0}^{m+1}  \left( [x_0,...,x_j] f \, \prod_{i = 0}^{j-1} (\zeta - x_i) \right) \\
+                       &= \underbrace{\sum_{j=0}^{m}  \left( [x_0,...,x_j] f \, \prod_{i = 0}^{j-1} (\zeta - x_i) \right)}_{=p_m(\zeta)} + \underbrace{\left( [x_0,...,x_m,x] f \, \prod_{i = 0}^{m} (\zeta - x_i) \right)}_{=: R_m(\zeta)} \\
+                       &= p_{m}(\zeta) + R_m(\zeta)
+    \end{aligned}
+\end{equation}
+
+By our interpolation objective
+
+\begin{equation}
+    f(x) = p_{m+1}(x) = p_{m}(x) + R_n(x) \quad \rightarrow \quad f(x) - p_m(x) = R_m(x) = [x_0,...,x_m,x] f \, \prod_{i = 0}^{m} (x - x_i)
+\end{equation}
+
+such that $R_n$ \textbf{is our interpolation error}.
+
+We can apply the mean value theorem to obtain a Lagrange form of the error term $R_n$.
+For each $x \in [a,b]$ exists a $\xi(x) \in (a,b)$ such that
+
+\begin{equation}
+    \boxed{f(x) - p_m(x) = R_n(x) = \frac{f^{m+1}(\xi)}{(m+1)!} \prod_{i = 0}^{m} (x - x_i)}
+\end{equation}
+
+\yellowbox{\textbf{Note}: While we cannot typically control $f^{m+1}(\xi)$, we might 
+be able to optimize the $\prod_{i = 0}^{m} (x - x_i)$ 
+factor (leading to \textit{Chebyshev interpolation}).}
+
+\subsubsubsection{Proof of the Lagrange form of the interpolation error}
+Let us repeat two essential theorems from calculus.
+\begin{itemize}
+    \item \textbf{Rolle's theorem:} Consider $f \in C^1[a,b]$ and $f(a) = f(b) = 0$. Then there
+exists at least one $\xi \in (a,b)$ such that $f'(\epsilon) = 0$.
+    \item \textbf{Classical mean value theorem}: Consider $f \in C^1[a,b]$ then there exists at least on $\xi \in (a,b)$ such that
+\begin{equation}
+    f'(\xi) = \frac{f(b) - f(a)}{b - a}
+\end{equation}
+\end{itemize}
+We can now formulate a \textbf{generalized mean value theorem}:
+For any pairwise distinct points $x_0,...,x_m \in [a,b]$ there exists $\xi \in (a,b)$ such that
+\begin{equation}
+    [x_0,...,x_m] f = \frac{f^{(m)}(\xi)}{m!}
+\end{equation}
+\textbf{Proof:} We equivalently proof
+\begin{equation}
+    [x_0,...,x_m,x] f = \frac{f^{m+1}(\xi)}{(m+1)!}
+\end{equation}
+to retain the context from the Lagrange error term. Our starting point is
+\begin{equation}
+    f(x) - p_m(x) = R_m(x) = [x_0,...,x_m,x] f \, n_{m+1}(x), \quad n_{m+1}(x) = \prod_{i = 0}^{m} (x - x_i)
+\end{equation}
+We define the auxiliary function (for an arbitrary $x \in [a,b]$, $x \neq x_i$)
+\begin{equation}
+    \phi(t) = R_m(t) n_{m+1}(x) - R_m(x) n_{m+1}(t)
+\end{equation}
+The proof is based on the following observations:
+\begin{itemize}
+    \item $n_{m+1}(t) = \prod_{i = 0}^{m} (t - x_i) = t^{m+1} + \dots$ (the highest order term is $t^{m+1}$) such that $n_{m+1}^{(m+1)} = (m+1)!$ 
+    (you can show this by induction)
+    \item $R_m^{(m+1)}(t) = f^{(m+1)}(t) - \underbrace{p_m^{(m+1)}(t)}_{=0} = f^{(m+1)}(t)$
+    \item for some function $g \in C^{1}[a,b]$ with $n$ roots in $(a,b)$, $g'$ has at least $n-1$ roots
+    (in-between the roots of $g$) in $(a,b)$, following from Rolle's theorem
+    \item $\phi(t)$ has $m+2$ roots: $x_0,...,x_m$ and $x$
+\end{itemize}
+Therefore, since $\phi(t)$ has $m+2$ roots, $\phi^{(m+1)}(t)$ has at least one root $\xi \in (a,b)$:
+\begin{equation}
+    \begin{aligned}
+        0 &= \phi^{(m+1)}(\xi) \\
+          &= R^{(m+1)}_m(\xi) n_{m+1}(x) - R_m(x) n^{(m+1)}_{m+1}(\xi) \\
+          & = f^{(m+1)}_m(\xi) n_{m+1}(x) - [x_0,...,x_m,x] f \, n_{m+1}(x) (m+1)!
+    \end{aligned}
+\end{equation}
+such that
+\begin{equation}
+    [x_0,...,x_m,x] f = \frac{f^{(m+1)}_m(\xi)}{(m+1)!}
+\end{equation}
+
+\subsubsection{Final remarks}
+
+Let us make two final remarks.
+
+\begin{itemize}
+    \item To interpolate between many data points one typically does not use 
+    one very high-order polynomial but one rather pieces together lower-order polynomials
+    (typically such that the overall interpolation is twice continuously differentiable) (this avoids \textit{Runge's phenomenon})
+    \item Often data points contain noise and an exact interpolation is not of interest, but we want to find the underlying functional
+    relation which generated the data. In such cases we resort to regression, e.g. polynomial regression or neural network regression.
+\end{itemize}
+
+\pagebreak

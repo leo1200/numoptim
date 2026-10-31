@@ -1,0 +1,1576 @@
+\appendix
+\section{Appendices}
+\thispagestyle{plain}
+
+\subsection{Vector and matrix norms}
+
+A \textbf{vector norm} is a function $||\cdot||: \mathbb{C}^n \rightarrow \mathbb{R}$
+satisfying
+
+\begin{itemize}
+    \item $\|\vec{x}\| \ge 0$ with equality if and only if $\vec{x}=0$ (nonnegativity),
+    \item $\|\alpha \vec{x}\| =|\alpha| \|\vec{x}\|$ for all $\alpha\in\mathbb{C}, \vec{x}\in\mathbb{C}^n$ (homogeneity),
+    \item $\|\vec{x}+\vec{y}\| \le \|\vec{x}\|+\|\vec{y}\|$ for all $\vec{x},\vec{y}\in\mathbb{C}^n$ (the triangle inequality)
+\end{itemize}
+
+Hölder $p$-norms form an important class of norms given by
+
+\begin{equation}
+    ||\vec{x}||_p = \left(\sum_{i=1}^{n} |x_i|^p\right)^{1/p}, \quad p \geq 1
+\end{equation}
+
+e.g. the Manhattan norm $||\vec{x}||_1$, the Euclidian norm $||\vec{x}||_2$ or the
+$\infty$-norm $||\vec{x}||_\infty = \lim_{p \to \infty} ||\vec{x}||_p = \max_{1 \leq i \leq n} |x_i|$.
+
+Similarly, \textbf{matrix norms} are 
+functions $||\cdot||: \mathbb{C}^{m\times n} \rightarrow \mathbb{R}$ fulfilling
+nonnegativity, homogeneity and the triangle inequality. A vector norm on $\mathbb{C}^n$
+induces a corresponding subordinate matrix norm on $\mathbb{C}^{m\times n}$ with
+
+\begin{equation}
+    \|\mat{A}\| = \displaystyle\max_{\vec{x}\ne0} \frac{ \|\mat{A}\vec{x}\| }{ \|\vec{x}\| }, 
+\end{equation}
+
+for instance
+
+\begin{equation}
+    \begin{aligned}
+        ||\mat{A}||_1 &= \max_{1 \leq j \leq n} \sum_{i=1}^{m} |a_{ij}| \\
+        ||\mat{A}||_\infty &= \max_{1 \leq i \leq m} \sum_{j=1}^{n} |a_{ij}| \\
+        ||\mat{A}||_2 &= \text{maximum singular value of} \, \mat{A} \\
+    \end{aligned}
+\end{equation}
+
+\subsection{Repetition on gradients}
+\label{app:gradients}
+
+The \textbf{directional derivative} of a function
+$f: \mathbb{R}^p \rightarrow \mathbb{R}$ at 
+$\vec{w}$ in direction $\vec{v}$ is given by
+
+\begin{equation}
+    \partial f(\vec{w}) [\vec{v}] := \lim_{\delta \to 0} \frac{f(\vec{w} + \delta \vec{v}) - f(\vec{w})}{\delta}
+\end{equation}
+
+$f$ is \textbf{(Frechet) differentiable} at $\vec{w}$, if
+$\partial f(\vec{w}) [\vec{v}]$ is
+\begin{itemize}
+    \item defined along any direction
+    \item linear in any direction $\vec{v}$
+    \item and if
+    \begin{equation}
+        \lim_{||\vec{v}||_2 \to 0} \frac{|f(\vec{w} + \vec{v}) - f(\vec{w}) - \partial f(\vec{w}) [\vec{v}]|}{||\vec{v}||_2} = 0
+    \end{equation}
+\end{itemize}
+
+The \textbf{gradient} is defined as
+
+\begin{equation}
+    \vec{\nabla} f(\vec{w}):=\left(\begin{array}{c}
+    \partial_1 f(\vec{w}) \\
+    \vdots \\
+    \partial_p f(\vec{w})
+    \end{array}\right)=\left(\begin{array}{c}
+    \partial f(\vec{w})\left[\vec{\hat{e}}_1\right] \\
+    \vdots \\
+    \partial f(\vec{w})\left[\vec{\hat{e}}_p\right]
+    \end{array}\right) \in \mathbb{R}^p
+\end{equation}
+
+and by the linearity of the directional 
+derivative $\partial f(\vec{w}) [\vec{v}]$ with respect to $\vec{v}$, we can 
+\textbf{express the directional derivative in terms of the gradient}
+
+\begin{equation}
+    \partial f(\vec{w}) [\vec{v}] = \vec{v} \cdot \vec{\nabla} f(\vec{w})
+\end{equation}
+
+\subsection{Gauss-Seidel iteration | better splitting method\skipthis}
+\label{app:gauss_seidel}
+
+\idea{In each step $\vec{x}^{(n)} \rightarrow \vec{x}^{(n + 1)}$ ($\vec{x} \in \mathbb{R}^N$)
+consists of $N$ scalar updates. If we do these $N$ scalar updates iteratively (not in parallel)
+we can use the results from previous updates.}
+\subsubsection{Motivational Example}
+For instance in the example above
+\begin{equation}
+    \vec{x}^{(0)} = \left( \begin{array}{c} 0 \\ 0 \\ 0 \end{array} \right) \quad \rightarrow \quad \vec{x}^{(1)} = \left( \begin{array}{c} \frac{1}{10} b_0 + \frac{1}{10}\cdot 5 x^{(0)}_2 \\ \frac{1}{10} b_1 + \frac{1}{10}\cdot \left( 5 x^{(1)}_1 + 5 x^{(0)}_3 \right) \\ \frac{1}{5} b_1 + \frac{1}{5} \cdot 5 x^{1}_2 \end{array} \right)
+\end{equation}
+
+\subsubsection{Gauss-Seidel update}
+Let us devise a different fix-point equation
+\begin{equation}
+    (\mat{D}-\mat{L}) \vec{x} = \mat{U} \vec{x} + \vec{b} \rightarrow \vec{x} = (\mat{D}- \mat{L})^{-1} \mat{U} \vec{x} + (\mat{D} - \mat{L})^{-1} \vec{b}
+\end{equation}
+from which we follow the fix-point iteration
+\begin{equation}
+    \vec{x}^{(n+1)} = (\mat{D} - \mat{L})^{-1} \mat{U} \vec{x}^{(n)} + (\mat{D} - \mat{L})^{-1} \vec{b}
+\end{equation}
+\problem{We cannot easily compute $(\mat{D} - \mat{L})^{-1}$.}
+Therefore, multiply with $(\mat{D} - \mat{L})$.
+\begin{equation}
+    (\mat{D} - \mat{L}) \vec{x}^{(n+1)} = \mat{U} \vec{x}^{(n)} + \vec{b} \quad \rightarrow \quad \vec{x}^{(n+1)} = \mat{D}^{-1} \mat{L} \vec{x}^{(n+1)} + \mat{D}^{-1} \mat{U} \vec{x}^{(n)} + \mat{D}^{-1} \vec{b}
+\end{equation}
+\yellowbox{\textbf{But isn't this implicit now with $\vec{x}^{(n+1)}$ on both sides?}: $\mat{L}$ is a lower diagonal matrix (diagonal and everything above zero), so in $\mat{L} \vec{x}^{(n+1)}$ we always only need values we have already calculated if we solve consecutively ($\rightarrow$ \textcolor{red1}{problem for parallelization}).
+This is illustrated in fig. \ref{fig:lower_sel}.}
+
+\begin{figure}[H]
+    \centering
+    \includesvg[width=0.5\textwidth]{figures/lower_sel.svg}
+    \caption{As of $\mat{L} \vec{x}^{(n+1)}$ to calculate $x^{(n+1)}_i$ we only need $x^{(n+1)}_0, \dots, x^{(n+1)}_{i-1}$ which we have already calculated.}
+    \label{fig:lower_sel}
+\end{figure}
+
+\greenbox{\textbf{Advantage of Gauss-Seidel: } Convergence is sped up (often by a factor of 2) compared to Jacobi iteration. Convergence is guaranteed if $\mat{A}$ is strictly diagonally dominant $\left|A_{i i}\right| > \sum_{j \neq i}\left|A_{i j}\right| \quad \forall i$ or symmetric and positive definite.}
+
+\subsection{Krylow subspace methods}
+\label{app:krylov}
+Our aim still is to solve a linear system $\mat{A}\vec{x} = \vec{b}$.
+
+\problem{LU-decomposition has cubic runtime ($\sim \frac{2}{3} n^3$) and the previously discussed iterative methods might
+also not always be optimal or straight infeasible if $\mat{A}$ cannot be stored explicitly.}
+
+\subsubsection{Motivation for the need of Krylow subspace methods in the context of non-linear root-finding of big systems\skipthis}
+Consider a non-linear equation
+\begin{equation}
+    \vec{0} = \vec{g}(\vec{\xi})
+\end{equation}
+which we want to solve for $\vec{\xi}$.\footnote{For instance an implicit Euler
+step can be formulated as such a root finding problem.
+\begin{equation}
+    \begin{gathered}
+        \text{implicit step } \vec{y}^{(n+1)}=\vec{y}^{(n)}+\Delta t \vec{f}\left(\vec{y}^{(n+1)}\right) \\
+        \rightarrow \quad \text{root-finding-problem } \vec{0}=\mathcolor{green1}{\vec{y}^{(n+1)}}-\vec{y}^{(n)}-\Delta t \vec{f}\left(\mathcolor{green1}{\vec{y}^{(n+1)}}\right)=: \vec{g}(\mathcolor{green1}{\vec{\xi}})
+    \end{gathered}
+\end{equation}}
+A common root-finding approach is Newton-Iteration\footnote{Which has quadratic convergence - as the method converges on the root, the difference between the root and the approximation is squared in each step.}
+\begin{equation}
+    \vec{\xi}_{k+1} = \vec{\xi}_{k} - \mat{J}_{\vec{g}}^{-1} (\vec{\xi}_k) \vec{g}(\vec{\xi}_k), \quad \text{Jacobian } \mat{J}_g
+\end{equation}
+where at the lowest level we have to solve the linear equation
+\begin{equation}
+    \vec{b} := \vec{g}(\vec{\xi}_k) = \mat{J}_\vec{g} \mathcolor{green1}{(\vec{\xi}_k - \vec{\xi}_{k+1})} = \mat{J}_\vec{g} \mathcolor{green1}{\vec{a}}
+\end{equation}
+for $\mathcolor{green1}{\vec{a}}$.
+\problem{But what if the resulting Jacobian is too large to be stored?}
+\idea{A directional derivative (a Jacobian vector product\footnote{\begin{equation}\begin{gathered}
+    \mat{J} \vec{v}=(\vec{\nabla} \cdot \vec{g}) \vec{v}=\lim _{h \rightarrow 0} \frac{g(\vec{x}+\vec{v} h)-g(\vec{x})}{h} \\
+    \left(\text{as } (\mat{J} \vec{v})_i=\sum_{j=1}^n\left(\mat{J}_g\right)_{i j} v_j=\sum_{j=1}^n \frac{\partial g_i}{\partial x_j} v_j=((\vec{\nabla} \cdot \vec{g}) \vec{v})_i\right)
+    \end{gathered}\end{equation}}) can be calculated in one (forward) automatic differentiation pass - cheaply and storage efficient. So what if
+we could solve $\mat{J}\vec{a} = \vec{b}$ only based on Jacobian vector products?}
+
+\subsubsection{Motivation | solving a system of linear equations using a gradient method}
+Consider $\mat{A} \in \mathbb{R}^{N \times N}$ symmetric ($\mat{A}^T = \mat{A}$) and positive definite, so $\vec{x}^T \mat{A} \vec{x} > 0 \forall \vec{x}\in \mathbb{K}^N \setminus \{\vec{0}\}$ (only positive eigenvalues).
+Then the following holds
+\begin{equation}
+    \mat{A}\vec{x} = \vec{b} \leftrightarrow \text{quadratic form } f(x) := \frac{1}{2} \vec{x}^T \mat{A} \vec{x} - \vec{x}^T \vec{b} \text{ is minimal}
+\end{equation}
+(intuitively as the quadratic form for a positive definite matrix is parabolic) where we can now apply standard gradient descent (\textbf{steepest descent method})
+\begin{equation}
+    \vec{x}^{(n+1)} = \vec{x}^{(n)} + \alpha^{(n)} \vec{p}^{(n)}, \quad \vec{p}^{(n)} = - \vec{\nabla} f(x^{(n)}) = - (\vec{b} - \mat{A} \vec{x}^{(n)})
+\end{equation}
+so we take steps along the steepest descent with some \textit{learning rate } $\alpha^{(n)}$
+
+\note{Quadratic forms for different kinds of matrices are illustrated in Fig. \ref{fig:quad_form}. For an indifinite matrix
+the steepest descent method or the later-introduces conjugate gradient method will fail, because the solution is a saddle point.
+For the more general case of even non-symmetric matrices, GMRES can be used.}
+
+\begin{figure}[H]
+    \centering
+    \includesvg[width=0.9\textwidth]{figures/quad_forms.svg}
+    \caption{Quadratic forms for different kinds of matrices.}
+    \label{fig:quad_form}
+\end{figure}
+
+\problem{Steepest descent often takes steps in directions already taken. Steepest descent is good if our
+parabolic quadratic form $f$ is nearly circular but the more elliptic $f$ is, the more problematic
+steepest descent becomes, see Fig. \ref{fig:steepest_descent}.}
+
+\begin{figure}[H]
+    \centering
+    \includesvg[width=0.9\textwidth]{figures/steepest_descent.svg}
+    \caption{Steepest descent for solving a linear system $\mat{A}\vec{x} = \vec{b}$ with positive definite matrix $\mat{A}$.}
+    \label{fig:steepest_descent}
+\end{figure}
+
+\idea{Is there maybe a smarter way to choose directions $\vec{p}^{(n)}$ so that we do not go into the same direction multiple times and still find the solution?}
+
+\greenbox{We will introduce the conjugate gradient method, which takes at most $N$ (size of the linear system) steps to converge to the solution, see Fig. \ref{fig:conjugate_gradient}.}
+
+\begin{figure}[H]
+    \centering
+    \includesvg[width=0.9\textwidth]{figures/conjugate_gradients.svg}
+    \caption{Conjugate gradient method for solving a linear system $\mat{A}\vec{x} = \vec{b}$ with positive definite matrix $\mat{A}$.}
+    \label{fig:conjugate_gradient}
+\end{figure}
+
+\subsubsection{Krylov subspace and construction of iterative methods for solving $\mat{A}\vec{x} = \vec{b}$}
+\greenbox{Consider the simple fixed-point iteration
+\begin{equation}
+    (\mat{A}+\mat{1}-\mat{1})\vec{x} = b \rightarrow \vec{x}^{(n+1)} = (\mat{1}-\mat{A})x^{(n)} + \vec{b}
+\end{equation}
+then for $x^{(0)} = \vec{b}$
+\begin{equation}
+    \vec{x}^{(1)} = 2\vec{b}-\mat{A}b, \quad \vec{x}^{(2)} = 3\vec{b}-3\mat{A}\vec{b}+\mat{A}^2\vec{b},\quad \dots
+\end{equation}
+- it is only based on simple matrix vector products.
+}
+The Krylov subspace of order $r$ is based on
+\begin{equation}
+    \vec{b}, \mat{A}\vec{b}, \mat{A}^2\vec{b}, \dots, \mat{A}^{r-1}\vec{b}
+\end{equation}
+forming a linear vector space
+\begin{equation}
+    \mathcal{K}_r := \mathcal{K}_r(\mat{A},\vec{b}) = \text{span} {(\vec{b}, \mat{A}\vec{b}, \mat{A}^2\vec{b}, \dots, \mat{A}^{r-1}\vec{b})}
+\end{equation}
+note that
+\begin{itemize}
+    \item $\mat{A}^i \vec{b}$ can be calculated by $i$ matrix-vector products (very efficient)
+    \item $\mat{A}^i \vec{b}$ are linearly independent for each $i < N$, the dimension of $\mathcal{K}_r$ increases with $r$ up to $N$, the dimension of $\mat{A}$
+\end{itemize}
+How can we smartly (smarter than in the simple scheme above) choose $\vec{x}^{(n)} \in \mathcal{K}_n$ in an iterative scheme for solving $\mat{A}\vec{x} = \vec{b}$?
+\begin{itemize}
+    \item so that the residual $\vec{r}^{(n)} = \vec{b} - \mat{A}\vec{x}^{(n)}$ is orthogonal to $\mathcal{K}_n$ (so $\in \mathcal{K}_{n+1}$) (\textbf{conjugate gradients})
+    \item so that the residual has minimum norm for $\vec{x}^{(n)} \in \mathcal{K}_n$ (GMRES)
+    \item ...
+\end{itemize}
+\note{The best basis for the Krylov subspace $\mathcal{K}_r$ is orthonormal and can be computed using Arnoldi's method (essentially Gram-Schmidt).
+Since $\vec{r}^{(n)} \perp \mathcal{K}_n$ it will be a scaled version of the last orthonormal base vector, one needs to get from $\mathcal{K}_n$ to $\mathcal{K}_{n+1}$}
+
+\subsubsection{Conjugate gradients method}
+The sequence
+\begin{equation}
+    \vec{x}^{(n+1)} = \vec{x}^{(n)} + \alpha^{(n)}\vec{p}^{(n)}, \quad \text{residual } \vec{r}^{(n)} = \vec{b} - \mat{A}\vec{x}^{(n)}
+\end{equation}
+with (without proof)
+\begin{equation}
+    \vec{p}^{(n)}=\vec{r}^{(n)}+\frac{\vec{r}^{(n)} \cdot \vec{r}^{(n)}}{\vec{r}^{(n-1)} \vec{r}^{(n-1)}} \vec{p}^{(n-1)}
+\end{equation}
+and \textit{learning rate}\footnote{This follows simply from $\left. \partial_x f \right|_{\vec{x}^{(n)} + \alpha^{(n)}\vec{p}^{(n)}} \underset{!}{=} 0$, where $f$ is the quadratic form of $\mat{A}\vec{x} = \vec{b}$.}
+\begin{equation}
+    \alpha^{(n)} = -\frac{\left(\vec{p}^{(n)} \right)^T \vec{r}^{(n)}}{\left(\vec{p}^{(n)} \right)^T \mat{A} \vec{p}^{(n)}}
+\end{equation}
+solves $\mat{A}\vec{x} = \vec{b}, \mat{A} \in \mathbb{R}^{N \times N}$, $\mat{A}$ symmetric
+and positive definite, in at most $N$ steps, so $\vec{r}^{(N)} = \vec{0}$ (here stated without proof).
+
+The directions taken are constructed so that
+\begin{itemize}
+    \item the residuals are orthogonal, $\vec{r}^{(i)} \cdot \vec{r}^{(j)} = 0$ for $i \ne j$
+    \item the step-directions are conjugate, $\left(\vec{p}^{(j)} \right)^T \mat{A} \vec{p}^{(j)} = 0$ for $i \ne j$
+    \item the residuals and step-directions are mutually orthogonal, $\vec{p}^{(i)} \cdot \vec{r}^{(j)} = 0$ for $i \ne j$
+\end{itemize}
+
+\subsection{Multigrid techniques}
+\label{app:multigrid}
+
+We have now gained an understanding of iteratively
+solving a linear equation as a relaxation problem.
+\note{In each update step information travels as given by
+the stencil, for the Poisson equation only between 
+nearest neighbors. This also limits the largest
+possible \textit{timestep} to the CFL criterion.}
+
+\problem{As only cells in the stencil (often only 
+neighboring cells) communicate per step
+in Jacobi and Gauss-Seidel iteration, we have to make a
+compromise between speed of convergence and resolution:
+\begin{itemize}
+    \item On a coarse grid, information travels quicker through space (in less steps) but the resolution is bad
+    \item On a fine grid, resolution is good, but long range interactions take lots of computational steps and long-wavelength errors (in the error vector $\vec{e}$) die out only very slowly
+\end{itemize}
+}
+
+\idea{Start on a coarse grid, where information travels quickly, long range correlations are taken care of and we have fast convergence, then get the information onto a fine grid and resolve the details.}
+
+\begin{enumerate}
+    \item But how can we map from a coarser to a finer grid and vice versa?
+    \item How can we solve $\mat{A}\vec{x} = \vec{b}$ on the coarser grid?
+\end{enumerate}
+
+\note{Coarse-to-fine is called prolongation, fine-to-coarse restriction (see Fig. \ref{fig:pro_res_grids}).}
+
+\begin{figure}
+    \centering
+    \includesvg[width=0.9\textwidth]{figures/pro_res.svg}
+    \caption{Grids of different resolution.}
+    \label{fig:pro_res_grids}
+\end{figure}
+
+\subsubsection{Getting finer and coarser | prolongation and restriction}
+
+\note{In the following we will only consider the case of a 1D grid (not 2D as illustrated before).}
+
+Consider meshes
+\begin{enumerate}
+    \item Let $\Omega^{(h)}$ denote a 1D mesh with $N$ cells $i=1,\dots,N$ with spacing $h$.
+    \item Let $\Omega^{(2h)}$ denote a 1D mesh with $N/2$ cells $i=1,\dots,N/2$ with spacing $2h$.
+\end{enumerate}
+and let
+\begin{enumerate}
+    \item $\vec{x}^{(h)}_i \in \mathbb{R}^{N}$ denote the solution on $\Omega^{(h)}$, so $x^{(h)}_i$ is the solution on cell $i$ of $\Omega^{(h)}$ (e.g. a density $\rho^{(h)}_i$).
+    \item $\vec{x}^{(2h)}_i \in \mathbb{R}^{N/2}$ denote the solution on $\Omega^{(2h)}$, so $x^{(2h)}_i$ is the solution on cell $i$ of $\Omega^{(2h)}$.
+\end{enumerate}
+
+Restriction and prolongation in 1D are illustrated in Fig. \ref{fig:pro_res_ill}.
+
+Prolongation and restriction are linear operators written as matrices $\mat{I}_{\text{from this spacing}}^{\text{to this spacing}}$.
+
+\begin{figure}[H]
+    \centering
+    \includesvg[width=0.5\textwidth]{figures/pro_res_ill.svg}
+    \caption{Illustration of restriction and prolongation.}
+    \label{fig:pro_res_ill}
+\end{figure}
+
+\subsubsubsection{Coarse-to-fine | interpolation called prolongation}
+We map from coarse to fine using
+\begin{equation}
+    \mat{I}_{2h}^h \vec{x}^{(2h)} = \vec{x}^{(h)}
+\end{equation}
+for instance by
+\begin{equation}
+    \mat{I}_{2h}^h \in \mathbb{R}^{N \times \frac{N}{2}}: \text{for } 0 \leq i < \frac{N}{2}: x_{2i}^{(h)} = x_i^{(2h)}, \quad x_{2i+1}^{(h)} = \frac{1}{2} \left( x_i^{(2h)} + x_{i+1}^{(2h)} \right)
+\end{equation}
+as shown in Fig. \ref{fig:pro_res_ill} and furthermore in Fig. \ref{fig:prolongation}.
+
+\begin{figure}[H]
+    \centering
+    \includesvg[width=0.9\textwidth]{figures/prolongation.svg}
+    \caption{1D-Prolongation from coarse to fine grid.}
+    \label{fig:prolongation}
+\end{figure}
+
+\subsubsubsection{Fine-to-coarse | restriction}
+We now convert
+\begin{equation}
+    \mat{I}_{h}^{2h} \vec{x}^{(h)} = \vec{x}^{(2h)}
+\end{equation}
+with a simple example being
+\begin{equation}
+    \mat{I}_{h}^{2h} \in \mathbb{R}^{\frac{N}{2} \times N}: \text{for } 0 \leq i < \frac{N}{2}: x_i^{(2h)} = \frac{x_{2i-1}^{(h)} + 2x_{2i}^{(h)} + x_{2i+1}^{(h)}}{4}
+\end{equation}
+
+\subsubsubsection{Relation of restriction and prolongation}
+Prolongation and restriction matrices are oftentimes constructed to be
+scaled transposes of each other, so
+\begin{equation}
+    \mat{I}_h^{2h} = c[\mat{I}_{2h}^{h}]^T
+\end{equation}
+
+Consider for instance
+
+\begin{equation}
+    \begin{gathered}
+        \text{prolongation: } \mat{I}_{2h}^{h} = \frac{1}{2}\left(\begin{array}{lll}
+            1 & & \\
+            2 & & \\
+            1 & 1 & \\
+            & 2 & \\
+            & 1 & 1 \\
+            & & 2 \\
+            & & 1
+            \end{array}\right) \\ \text{restriction: } \mat{I}_{h}^{2h} = \frac{1}{2} \left( \mat{I}_{2h}^{h} \right)^T = \frac{1}{4} \left(\begin{array}{lllllll}
+                1 & 2 & 1 & & & & \\
+                & & 1 & 2 & 1 & & \\
+                & & & & 1 & 2 & 1
+                \end{array}\right)
+    \end{gathered}
+\end{equation}
+
+so the application of \textbf{prolongation} means
+
+\begin{equation}
+    \frac{1}{2}\left(\begin{array}{lll}
+    1 & & \\
+    2 & & \\
+    1 & 1 & \\
+    & 2 & \\
+    & 1 & 1 \\
+    & & 2 \\
+    & & 1
+    \end{array}\right)\left(\begin{array}{l}
+    x^{(2h)}_1 \\
+    x^{(2h)}_2 \\
+    x^{(2h)}_3
+    \end{array}\right)=\left(\begin{array}{l}
+    x^{(2h)}_1 / 2 \\
+    x^{(2h)}_1 \\
+    x^{(2h)}_1 / 2+x^{(2h)}_2 / 2 \\
+    x^{(2h)}_2 \\
+    x^{(2h)}_2 / 2+x^{(2h)}_3 / 2 \\
+    x^{(2h)}_3 \\
+    x^{(2h)}_3 / 2
+    \end{array}\right)=\left(\begin{array}{l}
+    x^{(h)}_1 \\
+    x^{(h)}_2 \\
+    x^{(h)}_3 \\
+    x^{(h)}_4 \\
+    x^{(h)}_5 \\
+    x^{(h)}_6 \\
+    x^{(h)}_7
+    \end{array}\right)
+\end{equation}
+
+and \textbf{restriction}
+
+\begin{equation}
+    \frac{1}{4}\left(\begin{array}{lllllll}
+    1 & 2 & 1 & & & & \\
+    & & 1 & 2 & 1 & & \\
+    & & & & 1 & 2 & 1
+    \end{array}\right)\left(\begin{array}{l}
+    x^{(h)}_1 \\
+    x^{(h)}_2 \\
+    x^{(h)}_3 \\
+    x^{(h)}_4 \\
+    x^{(h)}_5 \\
+    x^{(h)}_6 \\
+    x^{(h)}_7
+    \end{array}\right)=\left(\begin{array}{l}
+    x^{(2h)}_1 \\
+    x^{(2h)}_2 \\
+    x^{(2h)}_3
+    \end{array}\right)
+\end{equation}
+
+Both are illustrated in Fig. \ref{fig:sinprores}, also illustrating that with respect to 
+the grid index, low-frequency errors on the fine grid have double (so higher) frequency on the coarse grid.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{figures/sinprores.pdf}
+    \caption{Prolongation and restriction of a sine wave (figure by Gilbert Strang).}
+    \label{fig:sinprores}
+\end{figure}
+
+\note{Taking prolongation and restriction as transposes of each others breaks at the boundaries, if we do not
+as in Fig. \ref{fig:sinprores} have zeroes on the boundaries.}
+
+\subsubsubsection{Short-hand stencil notation}
+
+Short-hand notations for prolongation and restriction are
+given in table \ref{tab:pro_res_short}.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{0.45\textwidth}|p{0.45\textwidth}|}
+        \hline
+        \textbf{Prolongation} & \textbf{Restriction} \\
+        \hline
+        We can write prolongation as
+        \begin{equation}
+            \text{1D prolongation: } \mat{I}_{2h}^{h}: \left] \begin{array}{lll} \frac{1}{2} & 1 & \frac{1}{2} \end{array} \right[
+        \end{equation}
+        meaning that every coarse point is added to three fine points with these respective weights (see previous example). &
+        We can write restriction as
+        \begin{equation}
+            \text{1D restriction: } \mat{I}_{h}^{2h}: \left[ \begin{array}{lll} \frac{1}{4} & \frac{1}{2} & \frac{1}{4} \end{array} \right]
+        \end{equation}
+        - the coarse point is the weighted sum of the three fine points. \\
+        \hline
+    \end{tabular}
+    \caption{Short-hand notations for prolongation and restriction.}
+    \label{tab:pro_res_short}
+\end{table}
+
+Similar short-hand notations can be devised for 2D and 3D.
+
+\subsubsection{Multigrid V-cycle}
+Our aim is still to solve $\mat{A}\vec{x} = \vec{b}$ smartly, by - in the view
+of a relaxation problem - doing the rough large-scale work quickly on a coarse
+and the fine details on a fine grid afterwards. We still have to anwer
+\begin{itemize}
+    \item How can such a procedure look like?
+    \item How do we convert $\mat{A}$ to coarser grids?
+\end{itemize}
+
+\subsubsubsection{Initial definitions}
+The error is defined as
+\begin{equation}
+    \vec{e} \equiv \vec{x}_{\text{exact}} - \vec{\tilde{x}}, \quad \text{current approximate solution } \vec{\tilde{x}}
+\end{equation}
+
+\note{The residual is the error in the solution, not $\vec{x}$. The error and residual are related linearly by $\mat{A}$.
+\begin{equation}
+    \mat{A} \vec{x}_{\text{exact}} = \vec{b} \quad \rightarrow \quad \mat{A} (\vec{e} + \vec{\tilde{x}}) = \vec{b} \quad \rightarrow \quad \mat{A} \vec{e} = \vec{r}
+\end{equation}}
+
+\idea{Consider we have an initial guess $\vec{\tilde{x}}$ on the fine grid. We can easily calculate the residual $\vec{r}$.
+We can then restrict $\vec{r}$ to a coarse grid, solve for the error there ($\mat{A} \vec{e} = \vec{r}$) (given we can transform $\mat{A}$ to the coarse grid)
+and then prolong the error to the fine grid and make the correction $\vec{x}_{\text{exact}} = \vec{\tilde{x}} + \vec{e}$.}
+
+Let us formalize this idea.
+
+\subsubsubsection{Coarse-grid correction scheme}
+\bluebox{We use the error calculated on the coarse grid to correct on the fine grid.}
+Let us start with a (fine-grid) guess $\vec{\tilde{x}}^{(h)}$ for the problem
+\begin{equation}
+    \mat{A}^{(h)} \vec{x}^{(h)} = \vec{b}^{(h)}
+\end{equation}
+and we want to obtain an improvement $\vec{\tilde{x}'}^{(h)} = CG(\vec{\tilde{x}}^{(h)}, \vec{b}^{(h)})$.
+
+$CG$ consists of the following steps
+\begin{enumerate}
+    \item Perform \textcolor{blue1}{one iterative \textit{relaxation}} step on the current grid $h$, e.g. Jacobi or Gauss-Seidel
+    \item \textcolor{blue1}{Compute the residual}
+    \begin{equation}
+        \vec{r}^{(h)} = \vec{b} - \mat{A}\vec{\tilde{x}}^{(h)}
+    \end{equation}
+    \item \textcolor{blue1}{Restrict the residual} to the coarser mesh
+    \begin{equation}
+        \vec{r}^{(2h)} = \mat{I}_{h}^{2h}\vec{r}^{(h)}
+    \end{equation}
+    \item \textcolor{blue1}{Solve for the error on the coarser mesh}
+    \begin{equation}
+        \mat{A}^{(2h)}\vec{e}^{(2h)} = \vec{r}^{(2h)}, \quad \text{starting guess } \vec{\tilde{e}}^{(2h)} = \vec{0}
+    \end{equation}
+    \item \textcolor{blue1}{Correct $\vec{\tilde{x}}^{(h)}$ on the finer mesh} using the prolonged error
+    $\vec{e}^{(h)} = \mat{I}_{2h}^{h} \vec{e}^{2h}$
+    \begin{equation}
+        \vec{\tilde{x}'}^{(h)} = \vec{\tilde{x}}^{(h)} + \vec{e}^{(h)}
+    \end{equation}
+    \item \textcolor{blue1}{Further iterative \textit{relaxation}} step on the fine mesh
+\end{enumerate}
+
+\bluebox{\textbf{How to solve for the error on the coarse mesh?: } Step 4 can be performed by 
+recursively calling $CG(\vec{\tilde{x}}^{(2^ih)}, \vec{b}^{(2^ih)}), i\geq 1$ until 
+a coarseness is reached where one can easily exactly solve or solve by multiple relaxation
+steps.}
+
+\bluebox{\textbf{How to find $\mat{A}^{(2h)}$ on the coarse mesh?: } Generally
+in the \textbf{Galerkin coarse grid approximation} one defines
+\begin{equation}
+    \mat{A}^{(2h)} = \mat{I}_h^{2h} \mat{A}^{(h)} \mat{I}_{2h}^{h}
+\end{equation}
+which is an \textcolor{red1}{additional matrix operation that might enlarge the stencil (and so the computational cost), 
+depending on the interpolation operator}. 
+
+When $\mat{A}$ was brought forth by formulating a discretization in matrix form, we can
+use the same discrete equations as one the fine grid (\textbf{direct method}). In other words, the same
+stencil (\textit{Schablone}) is used to go over the points and collect for the linear relations,
+e.g. for the 2D-Poisson - no matter the coarseness - we would construct $\mat{A}$ based on eq. \ref{eq:2dpoisson_disc}.}
+
+\subsubsubsection{V-cycle}
+The 6-step iteration process with a recursion call in step 4 leads to a cycle as
+illustrated in Fig. \ref{fig:vcycle}.
+
+\begin{figure}[H]
+    \centering
+    \includesvg[width=0.9\textwidth]{figures/vcycle2.svg}
+    \caption{V-cycle.}
+    \label{fig:vcycle}
+\end{figure}
+
+The V-cycle for the Poisson equation has the same cost as FFT-based methods but
+requires less thread communication when parallelized.
+
+\bluebox{\textbf{Computational costs}
+\begin{equation}
+    \begin{gathered}
+        \text{computational cost per V-cycle:} \mathcal{O}(N_{\text{grid}}) \\
+        \text{computational cost until convergence to machine error (mult. cycles) } \mathcal{O}(N_{\text{grid}} \log{N_{\text{grid}}}) \\
+        \text{with } N_{\text{grid}} \text{ being the number of grid-cells on the fine grid} \\
+    \end{gathered}
+\end{equation}
+}
+
+\subsubsubsection{Full multigrid method}
+\problem{How to make a good initial guess $\vec{\tilde{x}}^{(h)}$ (if not available e.g. by taking the result from
+the last time-step in a simulation)?}
+\idea{First solve on the coarsest grid, then interpolate up to get a good initial guess. Based on this
+idea, the \textcolor{blue1}{full multigrid cycle} is constructed.}
+
+The multigrid cycle is illustrated in Fig. \ref{fig:full_multigrid}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{figures/multigrid_cycle.png}
+    \caption{Full multigrid cycle.}
+    \label{fig:full_multigrid}
+\end{figure}
+
+The steps are
+\begin{enumerate}
+    \item Initialize the righthand side on all grid levels $\vec{b}^{(h)}, \vec{b}^{(2h)}, \vec{b}^{(H)}$.
+    \item Solve $A^{(H)} \vec{x}^{(H)} = \vec{b}^{(H)}$ exactly on the coarsest level $H$.
+    \item Obtain an initial guess for a finer grid by interpolating the solution from the next coarser level below, i.e. $\vec{\tilde{x}}^{(h)} = \mat{I}_{2h}^{h} \vec{\tilde{x}}^{(2h)}$
+    \item Solve the problem in the finer level using this starting guess $\vec{\tilde{x}}^{(h)}$ and \textcolor{blue1}{one v-cycle}.
+    \item repeat step 3 until finest level is reached
+\end{enumerate}
+
+\bluebox{\textbf{Computational cost of one multigrid cycle: } As the V-cycle it has $\mathcal{O}(N_\text{grid})$ as $N_\text{grid}$ is large compared to the cost of the V-cycle hierarchy.}
+
+
+\subsection{Introducing Automatic Differentiation}
+\label{app:autodiff}
+
+Consider we are interested in the derivatives of a function $f: \mathbb{R}^n \rightarrow \mathbb{R}^m$,
+e.g. the simulation output as a function of the parameters.
+
+Based on the chain rule and known derivatives of a set of primitive operations,
+we can efficiently and accurately (to machine precision) calculate these derivatives.
+
+\greenbox{
+    Intuitively
+    \begin{itemize}
+        \item forward-mode automatic differentiation forward propagates
+        a perturbation $\vec{v} \in \mathbb{R}^n$ at $\vec{x}$ (with $\vec{v}$ sufficiently small
+        so we can linearize $\vec{f}$ around $\vec{x}$) in the input space through the computational graph of the function $\vec{f}$ to
+        a resulting perturbation $\left.\mat{J}_\vec{f}\right|_{\vec{x}} \vec{v}$ in the output space
+        \item backward-mode automatic differentiation relates output perturbations back to 
+        input perturbations, projecting perturbations in the output space
+        $\vec{p} \in \mathbb{R}^m$ onto the output perturbations caused by the base vectors of
+        the input space
+
+        \begin{equation}
+            \left.\mat{J}_\vec{f}^T\right|_{\vec{x}} \vec{p} =
+            \begin{pmatrix}
+            - & (\partial_{x_1} \vec{f})^T & - \\
+            - & (\partial_{x_2} \vec{f})^T & - \\
+            & \vdots & \\
+            - & (\partial_{x_n} \vec{f})^T & -
+            \end{pmatrix}
+            \vec{p}
+            = \begin{pmatrix}
+            (\partial_{x_1} \vec{f})^T \vec{p} \\
+            (\partial_{x_2} \vec{f})^T \vec{p} \\
+            \vdots \\
+            (\partial_{x_n} \vec{f})^T \vec{p}
+            \end{pmatrix}
+        \end{equation}
+
+        for a scalar output and $p = 1$ this amounts to the derivatives of this
+        output with respect to all inputs.
+    \end{itemize}
+}
+
+\subsubsection{Forward-mode automatic differentiation}
+
+In a simulation we typically start at initial conditions $\vec{x} \in \mathbb{R}^N$ on which
+we apply a chain of transformations, e.g.
+
+\begin{equation}
+    \vec{f} = \vec{g}_m \circ \cdots \circ \vec{g}_2 \circ \vec{g}_1, \quad \vec{f}(\vec{x}) = \vec{g}_m(\dots \vec{g}_2(\vec{g}_1(\vec{x})))
+\end{equation}
+
+with for simplicity $\vec{f},\vec{g}_m,\cdots,\vec{g}_1: \mathbb{R}^N \rightarrow \mathbb{R}^N$. We might be interested in
+the sensitivity of the simulation output to a wiggle $\vec{v}$ in the initial conditions as captured
+by the Jacobian vector product (JVP) $\mat{J}_\vec{f}(\vec{x}) \vec{v}$ with $\mat{J}_\vec{f}(\vec{x}) \in \mathbb{R}^{N \times N}$
+if we linearize $\vec{f}$ around $\vec{x}$.
+
+By the chain rule
+
+\begin{equation}
+    \mat{J}_\vec{f}(\vec{x}) = \mat{J}_{\vec{g}_m}(\vec{g}_{m-1},\cdots, g_1(\vec{x})) \cdots \mat{J}_{\vec{g}_2}(\vec{g}_1(\vec{x})) \mat{J}_{\vec{g}_1}(\vec{x})
+\end{equation}
+
+which we can calculate in $m - 1$ matrix-matrix multiplications, each scaling with $\mathcal{O}(N^3)$ (naively) (or e.g. $\mathcal{O}(N^{\log_2 7})$ with Strassen's algorithm \citep{strassen69}),
+leading to an overall scaling of calculating the Jacobian of $\mathcal{O}(mN^3)$. But for a JVP
+we don't actually need to compute the Jacobian, we can just evaluate
+
+\begin{equation}
+    \mat{J}_\vec{f}(\vec{x}) \vec{v} = \mat{J}_{\vec{g}_m}(\vec{g}_{m-1}(\cdots(g_1(\vec{x})))) \cdots \mat{J}_{\vec{g}_2}(\vec{g}_1(\vec{x})) \mat{J}_{\vec{g}_1}(\vec{x}) \vec{v}
+\end{equation}
+
+from right to left with $m-1$ matrix-vector products, each costing only $\mathcal{O}(N^2)$!
+
+If we capture the dependency structure of a composition of functions as a computational graph,
+with functions as nodes and dependencies as arrows, calculating the JVP amounts to
+\begin{itemize}
+    \item starting from the inputs evaluate the nodes to calculate the inputs to the next nodes (\textit{primals}) in a forward pass
+    \item in the same forward pass, starting at a \textit{tangent} $\vec{v}$ in the input space calculate the JVPs of the nodes (evaluated at the \textit{primals}), giving the \textit{tangents} to the following nodes
+\end{itemize}
+
+Forward differentiating through computational graphs is commonly called forward-mode
+automatic differentiation\footnote{We will also use \textit{autodiff} to refer to automatic differentiation.}, forwardpropagation, or, drawing from differential geometry
+terminology, pushforward.\footnote{More details regarding the relation to
+differential geometry can be found under \href{https://juliadiff.org/ChainRulesCore.jl/stable/maths/propagators.html}{https://juliadiff.org/ChainRulesCore.jl/stable/maths/propagators.html}.}
+
+\greenbox{Partial derivatives $\partial_{x_i}\vec{f}$ are JVPs with the basis vectors, $\partial_{x_i}\vec{f} = \mat{J}_\vec{f}\vec{\hat{e}}_i$.}
+
+\subsubsubsection{Example of forward differentiation through a computational graph}
+
+Consider the following composition of functions
+
+\begin{equation}
+    \vec{f}(\vec{x}) = 
+    \begin{pmatrix}
+        g(h(x_1,x_2)) \\
+        u(h(x_1, x_2), x_2)
+    \end{pmatrix}
+    \label{eq:example_composition}
+\end{equation}
+
+with some functions $g: \mathbb{R} \rightarrow \mathbb{R}, h: \mathbb{R}^2 \rightarrow \mathbb{R}, u: \mathbb{R}^2 \rightarrow \mathbb{R}$.
+As $\vec{f}$ is a composition of functions, a chain of dependencies,
+it makes sense to illustrate it in a computational graph with functions as nodes and dependencies
+as arrows, as done in Fig. \ref{fig:comp_graph}.
+
+\begin{figure}[!htb]
+ \centering
+ \includesvg[width=1.0\textwidth]{figures/comp_graph.svg}\hfill
+ \caption{Illustrated is the computational graph of a function $\vec{f}: \mathbb{R}^2 \rightarrow \mathbb{R}^2$ (given in Eq. \ref{eq:example_composition})
+ which is composed of functions $g: \mathbb{R} \rightarrow \mathbb{R}, h: \mathbb{R}^2 \rightarrow \mathbb{R}, u: \mathbb{R}^2 \rightarrow \mathbb{R}$
+ depicted as nodes in the computational graph. Input relations are depicted as arrows.}
+ \label{fig:comp_graph}
+\end{figure}
+
+Consider a Jacobian-vector-product (JVP), here for our example function $\vec{f}$
+
+\begin{equation}
+    \mat{J}_\vec{f} \vec{v} = \begin{pmatrix}
+                                (\partial_1 h)\,(\partial_1 g) & (\partial_2 h)\,(\partial_1 g) \\
+                                (\partial_1 h)\,(\partial_1 u) & (\partial_2 u) + (\partial_2 h)\,(\partial_1 u)
+                              \end{pmatrix} \vec{v}
+                            = \begin{pmatrix}
+                                (v_1\,\partial_1 h + v_2\,\partial_2 h)\,\partial_1 g \\
+                                (v_1\,\partial_1 h + v_2\,\partial_2 h)\,\partial_1 u + v_2\,\partial_2 u
+                              \end{pmatrix}
+    \label{eq:example_jvp}
+\end{equation}
+
+where $\partial_i$ denotes the partial derivative of a function with respect to its $i$-th argument.
+
+Calculating the JVP through the computational graph is illustrated in Fig. \ref{fig:forward_diff}.
+
+\begin{figure}[!htb]
+ \centering
+ \includesvg[width=1.0\textwidth]{figures/forward_diff.svg}\hfill
+ \caption{Illustrated is the forward differentiation through the function 
+ $\vec{f}$ (given in Eq. \ref{eq:example_composition}). The computational
+ graph is evaluated from left to right, the tangent expressions correspond
+ to the terms of the Jacobian-vector product as given in Eq. \ref{eq:example_jvp}.}
+ \label{fig:forward_diff}
+\end{figure}
+
+\subsubsection{Reverse-mode automatic differentiation}
+Let us reconsider our simulation $\vec{f} = \vec{g}_m \circ \cdots \circ \vec{g}_2 \circ \vec{g}_1$ from before
+but we apply a scalar function $L: \mathbb{R}^N \rightarrow \mathbb{R}$ to the simulation output $\vec{f}(\vec{x})$,
+e.g. a loss $L(\vec{f}(\vec{x})) = ||\vec{f}(\vec{x}) - \vec{y}_{exp}||^2$ to an experimental measurement $\vec{y}_{exp} \in \mathbb{R}^N$.
+
+To optimize $L$, we are interested in the gradient $\vec{\nabla}_\vec{x}L$, which we could calculate in $N$ forward
+differentiations (for each base vector $\vec{\hat{e}}_i, i = 1,...,N$).
+
+Let us write out this gradient
+
+\begin{equation}
+    \vec{\nabla}_\vec{x}L(\vec{f}(\vec{x})) = \mat{J}_\vec{f}^T \vec{\nabla}_\vec{f} L =  \mat{J}_{\vec{g}_1}^T(\vec{x}) \mat{J}_{\vec{g}_2}^T(\vec{g}_1(\vec{x})) \cdots \mat{J}_{\vec{g}_m}^T(\vec{g}_{m-1}(\cdots(g_1(\vec{x})))) \vec{\nabla}_\vec{f} L
+\end{equation}
+
+We see that calculating the gradient amounts to a Jacobian transpose vector product (J'VP). Similar
+to the forward-mode automatic differentiation rather than calculating the Jacobian matrix explicitly by matrix
+multiplication, we perform a chain of matrix vector products, here J'VPs. Note that the 
+transpose has permuted the order of the Jacobians - we now move backwards through our computational graph.
+
+\yellowbox{To evaluate the Jacobians, we need the evaluations $\vec{g}_1,...\vec{g}_{m-1}$ obtained in a \textit{forward pass}
+through the computational graph. Therefore, \textbf{reverse-mode autodiff has memory complexity
+scaling linearly with the number of algorithm iterations}, which can become a bottleneck.}
+
+\greenbox{We can calculate the gradient of a scalar function in a single backward pass through the computational graph
+(which must be preceded by a forward pass).}
+
+If we capture the dependency structure of a composition of functions as a computational graph,
+with functions as nodes and dependencies as arrows, calculating the J'VP amounts to
+\begin{itemize}
+    \item in a forward pass, evaluate all nodes, possibly precalculate the Jacobians of the nodes with respect to their inputs
+    \item starting from the output space calculate the J'VP backwards through the computational graph
+\end{itemize}
+
+Backward differentiation through a computational graph like this is commonly called reverse-mode
+automatic differentiation, backpropagation, or, again drawing from differential geometry terminology,
+pullback (of a differential form).
+
+\subsubsubsection{Example of backward differentiation through a computational graph}
+
+We consider the same example as before (Eq. \ref{eq:example_composition}). The J'VP reads
+
+\begin{equation}
+    \mat{J}_\vec{f}^T \vec{s} = \begin{pmatrix}
+                                (\partial_1 h)\,(\partial_1 g) & (\partial_2 h)\,(\partial_1 g) \\
+                                (\partial_1 h)\,(\partial_1 u) & (\partial_2 u) + (\partial_2 h)\,(\partial_1 u)
+                              \end{pmatrix}^T \vec{s}
+                            = \begin{pmatrix}
+                                (\partial_1 h)\,((\partial_1 g) s_1 + (\partial_1 u) s_2) \\
+                                (\partial_2 h)\,((\partial_1 g) s_1 + (\partial_1 u) s_2) + (\partial_2 u) s_2
+                              \end{pmatrix} 
+    \label{eq:example_vjp}
+\end{equation}
+
+which is illustrated on the computational graph in Fig. \ref{fig:backward_diff}. Often, one considers
+the transpose of the J'VP $(\mat{J}_\vec{f}^T \vec{s})^T=\vec{s}^T \mat{J}_\vec{f}$ and calls
+it Vector-Jacobian Product (VJP).
+
+\begin{figure}[!htb]
+ \centering
+ \includesvg[width=1.0\textwidth]{figures/backward_diff.svg}\hfill
+ \caption{Backward differentiation illustrated for Eq. \ref{eq:example_composition}, the result
+ from the backward pass corresponds to the Jacobian transpose vector product in Eq. \ref{eq:example_vjp}.}
+ \label{fig:backward_diff}
+\end{figure}
+
+\subsubsubsection{Checkpointing for memory efficiency}
+\label{sec:checkpointing}
+Consider we have created a computational graph of our simulation 
+with primitive operations as nodes in the graph. To calculate the J'VPs 
+in the backward pass, the \textit{linearization points}, e.g. all inputs to
+(elementwise nonlinear) primitive operations, must be known - this saves
+space compared to the naive approach of storing the Jacobians of the primitive
+operations.
+
+It can, however, be too costly memorywise to store or too costly computationally (with regards
+to the computational cost of memory access)
+to retrieve all these linearization points.
+
+Alternatively, we might only store certain \textit{checkpoints} and recompute intermediate 
+linearization points, e.g. for a larger function we might only store its inputs and
+calculate the linearization points of its primitive operations by reevaluating the
+function in the backward pass as necessary.
+
+\greybox{\textbf{A note on optimal checkpointing:} Let us consider a simulation of $l=6$ timesteps
+with states $x_0\rightarrow x_1 \rightarrow \cdots \rightarrow x_6$ and assume we are able to store
+$c = 2$ checkpoints at a time. We might reasonably start with $x_0$ and $x_3$ checkpointed, but in
+the backward pass might want to change which state is checkpointed for the optimal checkpointing
+strategy. This is illustrated in Fig. \ref{fig:checkpointed_backprop}, an adaptation of Fig. 2.1 in \cite{stumm10}. But how do we
+choose initial checkpoints when the number of simulation steps is unknown a priori, i.e. in adaptive
+time-stepping with a while-loop? For this there exist optimal \textit{online} checkpointing strategies,
+e.g. Algorithm 1 from \cite{stumm10}.\footnote{An implementation in \texttt{JAX} by Patrick
+Kidger is available under \url{https://github.com/patrick-kidger/equinox/blob/main/equinox/internal/\_loop/checkpointed.py}}
+The algorithmic details are beyond the scope of this thesis, but in Fig. \ref{fig:online_checkpointing} adapted from
+Fig. 2.2 in \cite{stumm10} we provide intuition on how one adapts which states are checkpointed
+while moving forward in the loop.
+}
+
+More information on checkpointing in the context of \texttt{JAX} can be found under
+\url{https://docs.jax.dev/en/latest/\_autosummary/jax.checkpoint.html}.
+
+\begin{figure}[!htb]
+ \centering
+ \includesvg[width=1.0\textwidth]{figures/checkpointed_backprop.svg}\hfill
+ \caption{Illustrated is the calculation of a Jacobian transpose vector product (J'VP) using checkpointing
+ through a loop with six iterations and with two checkpoints available.
+ The illustration is based on Fig. 2.1 in \cite{stumm10}. To calculate
+ the derivative of a state in the sequence with respect to its inputs (i.e. the previous state),
+ these inputs must be recalculated from checkpoints. We start
+ out with state $0$ and $3$ checkpointed and state $5$ stored
+ as a \textit{shadow checkpoint} (we assume that in the iteration we store
+ the current and last state). With state $5$ known we can differentiate
+ state $6$. In the next step we have to reconstruct state
+ $4$ from the checkpoint at state $3$ to differentiate state $5$ and so forth.
+ Checkpoints can be reallocated to reduce the number of necessary recomputations.
+ }
+ \label{fig:checkpointed_backprop}
+\end{figure}
+
+\begin{figure}[!htb]
+ \centering
+ \includesvg[width=1.0\textwidth]{figures/online_checkpointing.svg}\hfill
+ \caption{Illustrated is \textit{online checkpointing} with four checkpoints available, i.e.
+ in a loop with unknown number of iterations how do we reallocate the checkpoints as we
+ go for optimal coverage of the state sequence for subsequent backpropagation. This illustration
+ is based on Fig. 2.2 in \cite{stumm10}. A shadow checkpoint $c_s$ always trails behind the current
+ state. The figure is only meant to give a rough idea, for the details see Algorithm 1 in
+ \cite{stumm10}.}
+ \label{fig:online_checkpointing}
+\end{figure}
+
+\subsubsection{Example of custom differentiation rules: Implicit differentiation through a
+fixed-point iteration}
+\label{sec:custom_diff}
+
+There might be parts of our simulator for which we know differentiation rules so that
+we can avoid the memory and computational cost of differentiating through the primitive
+operations making up these parts.
+
+To equip a function with custom rules for forward and backward differentiation, we
+need to define a custom JVP and J'VP, here its transpose the VJP, respectively.
+
+As an example, consider our simulation contains a fixed point iteration, approximating
+$\vec{x}^\star(\vec{\theta})$ implicitly defined by
+
+\begin{equation}
+    \vec{x}^\star(\vec{\theta}) = \vec{f}(\vec{x}^\star(\vec{\theta}), \vec{\theta})
+\end{equation}
+
+by iterating $\vec{x}_{t+1} = \vec{f}(\vec{x}_t, \vec{\theta})$ (assuming there exists one
+attracting fixed-point, which we usually show using Banach's fixed-point theorem).
+
+By the chain rule (assuming $\vec{x}^\star(\vec{\theta}) = \vec{f}(\vec{x}^\star(\vec{\theta}), \vec{\theta})$ holds in a neighborhood around
+$\vec{\theta}_{eval}$ around which we want to differentiate)\footnote{The derivation follows \url{https://docs.jax.dev/en/latest/advanced-autodiff.html\#example-implicit-function-differentiation-of-iterative-implementations}.}
+
+\begin{equation}
+    \mat{J} = \partial_\vec{\theta} \vec{x}^\star(\vec{\theta}) = \underbrace{\partial_\vec{\theta} \vec{x}^\star(\vec{\theta})}_{=\mat{J}} \underbrace{\partial_1 \vec{f}(\vec{x}^\star(\vec{\theta}), \vec{\theta})}_{=:\mat{A}} + \underbrace{\partial_2 \vec{f}(\vec{x}^\star(\vec{\theta}), \vec{\theta})}_{=:\mat{B}}
+    \label{eq:implicit_diff}
+\end{equation}
+
+(where we have implicitly applied the implicit function theorem, see \cite{blondel22} for more details on this).
+
+We can rewrite Eq. \ref{eq:implicit_diff} to give an explicit expression
+
+\begin{equation}
+    \mat{J} = (\mat{1} - \mat{A})^{-1} \mat{B}
+\end{equation}
+
+The JVP can therefore be calculated by solving the linear system
+
+\begin{equation}
+    (\mat{1} - \mat{A}) (\mat{J} \vec{v}) = \mat{B} \vec{v}
+    \label{eq:jvp_fixed}
+\end{equation}
+
+and the VJP by
+
+\begin{equation}
+     (\mat{1} - \mat{A})^T \vec{u} = \vec{v} \quad \rightarrow \quad \vec{v}^T \mat{J} = \underbrace{\vec{v}^T (\mat{1} - \mat{A})^{-1}}_{=\vec{u}^T} \mat{B}
+    \label{eq:vjp_fixed}
+\end{equation}
+
+where solving the linear systems might be done using GMRES \citep{GMRES}. While there 
+are sophisticated techniques for inverting a matrix, the inverse can potentially be very dense even if
+the matrix itself is not, which would interfere with smart memory optimizations \citep{rackauckas22}.
+
+For the VJP, we might also solve
+
+\begin{equation}
+    (\mat{1} - \mat{A})^T \vec{u} = \vec{v} \quad \iff \quad \vec{u}^T = \vec{v}^T + \vec{u}^T \mat{A}
+    \label{eq:vjp_fixed_point}
+\end{equation}
+
+using a fixed-point iteration.
+
+As a simple example, based on Heron's root finding algorithm, we construct
+
+\begin{equation}
+    \vec{f}(\vec{x}, \vec{\theta}) = \alpha \vec{x} + (1-\alpha) \begin{pmatrix}
+        \frac{1}{x_1} \exp{(\theta_1^2 + 2\theta_2)} \\
+        \frac{1}{x_2} \exp{(2\theta_1 + \theta_2^2)}
+    \end{pmatrix}
+    \label{eq:example_fixed_point_equation}
+\end{equation}
+
+with analytical solution
+
+\begin{equation}
+    \vec{x}^\star(\vec{\theta}) = \begin{pmatrix}
+        \exp{(\frac{1}{2}\theta_1^2 + \theta_2)} \\
+        \exp{(\theta_1 + \frac{1}{2}\theta_2^2)}
+    \end{pmatrix}
+    \label{eq:example_fixed_point}
+\end{equation}
+
+where we use $\alpha = 0.8$ for slower convergence.\footnote{
+The fixed point method is based on
+\begin{equation}
+    x = \alpha x + (1-\alpha)\frac{S}{x} \iff x = \sqrt{S}
+\end{equation}
+with $S>0$, known as Heron's method for $\alpha = 0.5$.
+It converges with
+\begin{equation}
+    e_{n+1} = x_{n+1} - \sqrt{S} \underbrace{=}_{x_n = \sqrt{S} + e_n} \alpha (\sqrt{S} + e_n) + (1-\alpha)\frac{\sqrt{S}}{1 + \frac{e_n}{\sqrt{S}}} - \sqrt{S} 
+\end{equation}
+where approximating $\frac{1}{1 + \frac{e_n}{\sqrt{S}}}$ to 2nd order around $e_n = 0$ to $1 - \frac{e_n}{\sqrt{S}} + \frac{e_n^2}{S}$ yields
+\begin{equation}
+    e_{n+1} \approx (2\alpha-1) e_n + (1-\alpha)\frac{e_n^2}{\sqrt{S}}
+\end{equation}
+so only for $\alpha = 0.5$ do we get quadratic convergence, for $\alpha \ne 0.5$ the linear
+term dominates and the error decreases by a factor $2\alpha - 1$ per iteration.}
+
+For $v = \begin{pmatrix} 1 \\ 1 \end{pmatrix}$ and $\vec{\theta}_{eval} = \begin{pmatrix} 1 \\ 1 \end{pmatrix}$
+we compare the accuracy of the JVP and VJP compared to the ground thruth between a direct differentiation
+through the fixed-point iteration and the implicit differentiation for different numbers of iterations in
+Fig. \ref{fig:custom_diffs} with the source code for the custom JVP given in Code-Snippet \ref{code:jvp},
+and the custom VJP in Code-Snippet \ref{code:vjp}. The error of the JVP and VJP from direct
+automatic differentiation through the fixed-point iteration decreases with the same scaling
+as the fixed-point error itself, in the example around two orders of magnitude per $10$ iterations.
+This is expected, the automatic differentiation calculates the accurate derivatives of our approximation
+of the fixed point to the parameters. Interestingly, the implicit differentiation, derived for
+the \textit{true} fixed-points, has better error scaling behavior (roughly $4$ orders of
+magnitude per $10$ iterations). By design the reverse-mode automatic differentiation
+has a memory overhead compared to the implicit differentiation (scaling with the number of iterations)
+while the linear solve (or fixed-point iteration if one follows Eq. \ref{eq:vjp_fixed_point}) 
+in the implicit differentiation is a computational overhead compared to the backward mode automatic
+differentiation (not scaling with the iterations but the number of parameters). We leave
+more in-depth profiling to future work.
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=1.0\textwidth]{figures/custom_diff_errors.pdf}\hfill
+  \caption{Our aim is to differentiate the fixed-point of Eq. \ref{eq:example_fixed_point_equation} 
+  with respect to the parameters $\theta_1,\theta_2$ or rather calculate JVPs and VJPs.
+  We compare direct automatic differentiation through
+  the fixed-point iteration and implicit differentiation (evaluated at the
+  current estimate of the fixed-point) to the ground truth (based on the analytical expression
+  for the fixed-point, Eq. \ref{eq:example_fixed_point}).}
+  \label{fig:custom_diffs}
+\end{figure}
+
+\begin{codebox}
+    \begin{minted}{python3}
+        @partial(custom_jvp, nondiff_argnums=(0, 3))
+        def fixed_point_jvp(f, x_guess, theta, num_iters=100):
+            def body(_, x): return f(x, theta)
+            return fori_loop(0, num_iters, body, x_guess)
+
+        @fixed_point_jvp.defjvp
+        def fixed_point_jvp_rule(f, num_iters, primals, tangents):
+            x_guess, theta = primals
+            dx_guess, dtheta = tangents
+            x_star = fixed_point_jvp(f, x_guess, theta, num_iters)
+            A = jacobian(f, argnums=0)(x_star, theta)
+            B = jacobian(f, argnums=1)(x_star, theta)
+            dx = jnp.linalg.solve(jnp.eye(x_star.shape[0]) - A, B @ dtheta)
+            # primal output, tangent output
+            return x_star, dx
+    \end{minted}
+    \caption{Implementation of a custom Jacobian vector product for the results of
+    fixed-point iterations in \texttt{JAX} following Eq. \ref{eq:jvp_fixed}}
+    \label{code:jvp}
+\end{codebox}
+
+\begin{codebox}
+    \begin{minted}{python3}
+        @partial(custom_vjp, nondiff_argnums=(0, 3))
+        def fixed_point_vjp(f, x_guess, theta, num_iters=100):
+            def body(_, x): return f(x, theta)
+            return fori_loop(0, num_iters, body, x_guess)
+
+        def fixed_point_vjp_fwd(f, x_guess, theta, num_iters):
+            x_star = fixed_point_vjp(f, x_guess, theta, num_iters)
+            # primal output, stored variables for backward pass
+            return x_star, (x_star, theta)
+
+        def fixed_point_vjp_bwd(f, num_iters, res, v):
+            x_star, theta = res
+            A = jacobian(f, argnums=0)(x_star, theta)
+            B = jacobian(f, argnums=1)(x_star, theta)
+            u = jnp.linalg.solve((jnp.eye(x_star.shape[0]) - A).T, v)
+            return jnp.zeros_like(x_star), u @ B
+
+        fixed_point_vjp.defvjp(fixed_point_vjp_fwd, fixed_point_vjp_bwd)
+    \end{minted}
+    \caption{Implementation of a custom vector Jacobian product for the results of
+    fixed-point iterations in \texttt{JAX} following Eq. \ref{eq:vjp_fixed}}
+    \label{code:vjp}
+\end{codebox}
+
+% https://docs.jax.dev/en/latest/advanced-autodiff.html#example-implicit-function-differentiation-of-iterative-implementations
+% https://arxiv.org/pdf/2105.15183
+
+\subsection{Introducing the Continuous Adjoint Method for ODEs}
+
+We will now introduce the continuous adjoint method for differentiating
+the solution of ODEs, or rather a scalar function $L$ of the solution like a loss,
+and compare it to direct differentiation through the 
+numerical solver in Sec. \ref{sec:ad_vs_adjoint}. Our treatment here follows \cite{diffrax}.
+
+Consider the initial value problem (IVP)
+
+\begin{equation}
+    \vec{y}(0) = \vec{y}_0, \quad \frac{d\vec{y}}{dt} = \vec{f}_\vec{\theta}(t,\vec{y}(t))
+\end{equation}
+
+with
+
+\begin{equation}
+    \vec{y}(0) \in \mathbb{R}^d, \quad \vec{\theta} \in \mathbb{R}^m, \quad \vec{f}_\vec{\theta}: [0,T]\times \mathbb{R}^d \rightarrow \mathbb{R}^d
+\end{equation}
+
+where $\vec{y}: [0,T] \rightarrow \mathbb{R}^d$ is the solution to the IVP and $\vec{f}_\vec{\theta}$ is 
+continuous in $t$ and uniformly Lipschitz and continuously differentiable in $\vec{y}$.
+
+Our aim is to calculate $\frac{dL(\vec{y}(T))}{d\vec{\theta}}$, where 
+$L: \mathbb{R}^d \rightarrow \mathbb{R}$ and $T$ is the time point of interest.
+
+This can be achieved by solving the adjoint system (here of the \textit{continuous}
+original problem, not its discretization)
+
+\begin{equation}
+    \begin{gathered}
+        \vec{a}_\vec{y}(T) = \frac{dL}{d\vec{y}(T)}, \quad \frac{d\vec{a}_\vec{y}}{dt}(t) = -\vec{a}_\vec{y}(t)^T \underbrace{\frac{\partial \vec{f}_\vec{\theta}}{\partial \vec{y}}(t,\vec{y}(t))}_{\in \mathbb{R}^{d \times d}} \\
+        \vec{a}_\vec{\theta}(T) = 0, \quad \frac{d\vec{a}_\vec{\theta}}{dt}(t) = -\vec{a}_\vec{y}(t)^T \underbrace{\frac{\partial \vec{f}_\vec{\theta}}{\partial \vec{\theta}}(t,\vec{y}(t))}_{\in \mathbb{R}^{d \times m}}
+    \end{gathered}
+    \label{eq:continuous_adjoint}
+\end{equation}
+
+with $\vec{a}_\vec{y}: [0,T] \rightarrow \mathbb{R}^d, \vec{a}_\vec{\theta}: [0,T] \rightarrow \mathbb{R}^m$ from $t=T$ to $t = 0$ backwards in time where
+
+\begin{equation}
+    \boxed{
+        \frac{dL(\vec{y}(T))}{d\vec{\theta}} = \vec{a}_\vec{\theta}(0)
+    }
+\end{equation}
+
+\yellowbox{Note that to evaluate the Jacobians in Eq. \ref{eq:continuous_adjoint} we need 
+to know $\vec{y}(t)$ but to have a memory advantage over direct autodiff through the numerical
+solver, we cannot save the whole forward trajectory in the \textit{forward pass}. Therefore,
+as we integrate $\vec{a}_\vec{y}$ and $\vec{a}_\vec{\theta}$ backwards in time starting from
+$t = T$, we obtain $\vec{y}(t)$ by integrating back from $y(T)$ (obtained in the forward pass).
+\textbf{Note, however, that the numerical integration backwards in time will not
+match the forward trajectory in general, except when the numerical solver itself is
+reversed and floating point errors are insignificant.} Also, the backward problem
+might generally be harder than the forward problem.}
+
+For a proof of the continuous adjoint method, we refer to \cite[Sec. 5.1.2.1]{diffrax}.
+
+% \subsubsection{Proof of the continuous adjoint method}
+
+
+\subsection{Application Example: AD through the solver
+vs. continuous adjoint method on exponential decay}
+\label{sec:ad_vs_adjoint}
+
+Consider the ODE for exponential decay
+
+\begin{equation}
+    \frac{dy}{dt}(t) = \lambda y(t), \quad \lambda < 0, \quad y(0) = y_0, 
+\end{equation}
+
+with analytical solution $y(t) = y_0 \exp{(\lambda t)}$ and analytical
+derivative $\partial_\lambda y = t y_0 \exp{(\lambda t)}$.
+
+The adjoint system reads
+
+\begin{equation}
+    \begin{aligned}
+        & a_y(T) = 1, \quad && \frac{da_y}{dt}(t) = -a_y(t) \lambda \\
+        & a_\lambda(T) = 0, \quad && \frac{da_\lambda}{dt}(t) = -a_y(t) y(t)
+    \end{aligned}
+\end{equation}
+
+We will compare the following approaches for calculating $\partial_\lambda y$:
+
+\begin{itemize}
+    \item direct automatic differentiation through the implicit Euler method with
+    $y_{n+1} = y_n + \Delta t \lambda y_{n+1} \rightarrow y_{n+1} = \frac{y_n}{1-\Delta t \lambda}$
+    \item direct automatic differentiation through dopri5\footnote{All tests involving dopri5 were carried out using \texttt{diffrax}, \url{https://docs.kidger.site/diffrax/}.}
+    \item the continuous adjoint method with implicit Euler for the forward- and backsolve
+    \item a discrete adjoint system of the implicit Euler method which we derive based on 
+    the backpropagation idea as illustrated in Fig. \ref{fig:backprop_decay}:
+    \begin{equation}
+        \begin{gathered}
+            g(y,\lambda) = \frac{y}{1-\Delta t \lambda} \rightarrow y_{N} = \underbrace{\left(g \circ g \circ \cdots \circ g\right)}_{\times N}(y_0) \\
+            \rightarrow \partial_\lambda y_N = \sum_{n=0}^{N-1} \left.\partial_\lambda g \right|_{y_n} a_{y_{n+1}} \text{ with } a_{y_{n}} = \left.\partial_y g \right|_{y_n} a_{y_{n+1}}, a_{y_N} = 1 \\
+            \partial_\lambda g = \Delta t \frac{y}{(1 - \Delta t \lambda)^2}, \quad \partial_y g = \frac{1}{1 - \Delta t \lambda}
+        \end{gathered}
+    \end{equation}
+    Let us introduce
+    \begin{equation}
+        a_{\lambda_n} = a_{\lambda_{n+1}} + \left.\partial_\lambda g \right|_{y_n} a_{y_{n+1}}, \quad a_{\lambda_N} = 0
+    \end{equation}
+    such that $\partial_\lambda y_N = a_{\lambda_0}$. By manually reverting the implicit Euler step for this specific problem, we find the discrete
+    adjoint system
+    \begin{equation}
+        \begin{gathered}
+            y_n = y_{n+1} \cdot (1 - \Delta t \lambda), \quad y_N \text{ from forward pass} \\
+            a_{y_{n}} = \frac{1}{1 - \Delta t \lambda} a_{y_{n+1}}, a_{y_N} = 1 \\
+            a_{\lambda_n} = a_{\lambda_{n+1}} + \Delta t \frac{y_n}{(1 - \Delta t \lambda)^2} a_{y_{n+1}} = a_{\lambda_{n+1}} + \Delta t a_{y_{n}} y_{n+1}, a_{\lambda_N} = 0
+        \end{gathered}
+        \label{eq:backprop_decay}
+    \end{equation}
+    which we can recognize to be a specific discretization of the continuous adjoint equations, connecting
+    the continuous adjoint method, backpropagation and reversible solvers.
+    \item the continuous adjoint method with dopri5 for the forward- and backsolve
+\end{itemize}
+
+\begin{figure}[!htb]
+ \centering
+ \includesvg[width=1.0\textwidth]{figures/backprop_decay.svg}\hfill
+ \caption{Illustration of backpropagation through the computational graph of an implicit
+ Euler iteration to solve $\frac{dy}{dt}(t) = \lambda y(t), \lambda < 0, y(0) = y_0$, corresponding
+ to Eq. \ref{eq:backprop_decay}.}
+ \label{fig:backprop_decay}
+\end{figure}
+
+An exemplary comparison is shown in Fig. \ref{fig:differentiation_decay} for $\Delta t = 0.3$ and
+$\lambda = -0.5$. The core observations are:
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=1.0\textwidth]{figures/differentiation_decay.pdf}\hfill
+  \caption{Comparison of different techniques for taking the derivative of the solution to an ODE
+  with respect to its parameters for a simple exponential decay problem.}
+  \label{fig:differentiation_decay}
+\end{figure}
+
+\begin{itemize}
+    \item the discrete adjoint and autodiff results match as expected
+    \item the continuous adjoint method on implicit Euler, where the backward discretization
+    is not an appropriate adjoint system to the forward discretization, yields the worst results
+    \item dopri5 is sufficiently accurate such that both the direct autodiff and continuous
+    adjoint nicely match the ground truth
+\end{itemize}
+
+\subsection{Gauss-Legendre Quadrature}
+\label{app:gauss_legendre}
+
+It is intuitive that an integral can be approximated by the mean of evaluation points.
+However, it turns out, that one can exactly integrate polynomials of degree $2n-1$ with $n$ smart
+evaluation points and weights. One such method is called Gauss-Legendre quadrature, where the evaluation
+points are the roots of \textit{Legendre polynomials}.
+
+\subsubsection{Legendre Polynomials}
+
+The Legendre Polynomials are an orthogonal system of polynomials,
+$P_n \in \Pi_n$, on the interval $[-1,1]$ with 
+
+\begin{equation}
+    \int_{-1}^{1} P_m(x) P_n(x) \, dx = \frac{2}{2n+1} \delta_{nm}
+\end{equation}
+
+and the additional condition $P_n(1) = 1$.
+
+The first Legendre polynomials are
+
+\begin{equation}
+    P_0(\xi)=1, \quad P_1(\xi)=\xi, \quad P_2(\xi) = \frac{1}{2}\left(3 \xi^2-1\right)
+\end{equation}
+
+\note{The span of ${P_0(x),P_1(x),\dots,P_n(x)}$ is the same as of ${1,x,x^2,\dots,x^n}$. So
+\begin{equation}
+    \forall \, \text{polynomial } P \text{ of degree } < n: \int_{-1}^{1} P(x) P_n(x) \, d x=0
+\end{equation}
+}
+
+\subsubsection{Gauss-Legendre Quadrature}
+Gauss-Legendre Quadrature given by
+\begin{equation}
+    \begin{gathered}
+        \int_{-1}^1 f(\xi) d \xi \approx \sum_{q=0}^n f\left(\xi_q^{1 D}\right) w_q^{1 D} \\
+        \text{roots } \xi_q^{1 D} \text{ of } P_{n+1}(\xi), \text{ weights } w_q^{1 D}=\frac{2}{\left(1-\left( \xi_{q}^{1 D} \right)^2\right)\left(P_{n+1}^{\prime}\left(\xi_{q}^{1 D}\right)\right)^{2}}
+    \end{gathered}
+\end{equation}
+for $f: [-1,1] \rightarrow \mathbb{R}$ is exact for polynomials of degree $2n+1$.
+
+\subsubsection{Proof: Gauss-Legendre quadrature with $n+1$ evaluation points is exact for polynomials of degree $2n+1$}
+
+Let $f = P(x)$ have degree $\leq 2n+1$. Then we can write
+$P(x) = Q(x) P_{n+1}(x) + R(x)$ with $Q(x), R(x)$ polynomials of degree $\leq n$ ($P_{n+1}(x)$ is the $(n+1)$-th Legendre polynomial).
+Then 
+\begin{equation}
+    \begin{aligned}
+        \int_{-1}^{1} P(x) d x &=\underbrace{\int_{-1}^{1} Q(x) P_{n+1}(x) d x}_{=0\text{ as } Q \text{ can be written in base } \{P_0,\dots,P_n\} \perp P_{n+1}}+\int_{-1}^{1} R(x) d x \\
+        &=\int_{-1}^{1} R d x \\
+        &=\underbrace{\sum_{q=0}^{n} R\left(\xi_{q}^{1 D}\right) w_{q}^{1 D}}_{\text{exact as } R \text{ is a polynomial of degree } \leq n} \\
+        &=\sum_{q=0}^{n} \underbrace{\left(\underbrace{Q(\xi_{q}^{1 D}) \cdot P_{n+1}(\xi_{q}^{1 D})}_{=0, \text{as } \xi_{q}^{1 D} \text{ roots of } P_{n+1}} + R\left(\xi_{q}^{1 D}\right)\right)}_{=P(\xi_{q}^{1 D})} w_{q}^{1 D} \\
+        &= \sum_{q=0}^{n} P(\xi_{q}^{1 D}) w_{q}^{1 D}
+    \end{aligned}
+\end{equation}
+
+\subsection{Monte Carlo Integration}
+\label{app:monte_carlo}
+
+Classical numerical methods for integration (e.g. Simpson's rule) become infeasible for high-dimensional integrals,
+essentially, as the errors scale with the number of function-evaluation-points per dimension (so in high dimensions, we need
+to perform lots of function evaluations).
+
+\subsubsection{Intuition for Monte Carlo Integration}
+Consider we want to calculate the integral
+
+\begin{equation}
+    I := \int_{V} g(\vec{x}) d^d \vec{x}
+\end{equation}
+
+where $V$ is a $d$-dimensional volume and $g$ is a function $g: V \rightarrow \mathbb{R}$. Then it makes intuitive sense
+to approximate this integral by the mean of the function $g$ on the domain of interest, as found as the mean of $g$ evaluated
+at $N$ random points $\vec{x}_i$ in $V$, multiplied by the volume of $V$ (also denoted by $V$)
+
+\begin{equation}
+\hat{I}_N := \frac{V}{N} \sum_{i=1}^{N} g(\vec{x}_i) \xrightarrow[N \rightarrow \infty]{a.s.} I
+\end{equation}
+
+\bluebox{\textbf{Monte Carlo Integration}: Let $V$ for simplicity be the hypercube $[0,1]^d$ (by change of variables, the domain of interest can be mapped to this hypercube). Then Monte Carlo
+integration to approximate $I = \int_{[0,1]^d} g(\vec{x}) d^d \vec{x}, \vec{x} \in \mathbb{R}^d$ is given by
+\begin{itemize}
+    \item Generate $N$ random vectors $\vec{x}$ where each component is drawn uniformly from $[0,1]$ (so we need $N\times d$ random numbers)
+    \item Evaluate
+    \begin{equation}
+        \hat{I}_N = V \frac{1}{N} \sum_{i=1}^{N} g(\vec{x}_i), \quad \text{here } V = 1 
+    \end{equation}
+\end{itemize}}
+
+\greenbox{\textbf{Scaling of the error}: The error of the Monte Carlo integrator scales with $1/\sqrt{N}$, independent of the number of dimensions of the integration $d$.}
+
+\subsubsection{Connection to the Monte Carlo Estimator}
+We can also obtain the result from above
+from the Monte Carlo Estimator (eq. \ref{eq:mc_est}) by using the uniform distribution
+\begin{equation}
+    f(\vec{x}) = \begin{cases}
+        \frac{1}{V} & \text{if } \vec{x} \in V \\
+        0 & \text{else}
+    \end{cases}
+\end{equation}
+and rewriting the integral as
+\begin{equation}
+    I = \int_{V} g(\vec{x}) d^d \vec{x} = V \int_{V} g(\vec{x}) \cdot \frac{1}{V} d^d \vec{x} = V \int_{V} g(\vec{x}) \cdot f(\vec{x}) d^d \vec{x}
+\end{equation}
+
+\subsubsection{Intuition from calculating the area of a shape}
+Consider an irregular shape with area $A_{\text{shape}}$ within a rectangle with area $A_{\text{rect}}$. 
+The probability that a point drawn uniformly from the rectangle lies within the shape is 
+\begin{equation}
+    p_{\text{shape}} = \frac{A_{\text{shape}}}{A_{\text{rect}}}
+\end{equation}
+so we can approximate
+\begin{equation}
+    A_{\text{shape}}\approxeq A_{\text{rect}} \frac{\# \text{ hits in shape}}{\# \text{ hits in rectangle}}
+\end{equation}
+which is the same as the Monte Carlo Integration introduced, where $g(\vec{x}) = 1_{\text{shape}}(\vec{x})$ and $V = A_{\text{rect}}$.
+
+\subsubsection{Error in Monte Carlo Integration - scaling with $\frac{1}{\sqrt{N}}$}
+Based on the connection to the Monte Carlo Estimator, the
+variance of our estimator for the integral is given by
+\begin{equation}
+    \Var[\hat{I}_N] = \frac{V^2}{N} \Var[g(x)], \quad \text{estimate} \Var[g(x)] \text{ by } S_{g;N}^2 := \frac{1}{N-1} \sum_{i=1}^{N} \left(g(x_i) - \frac{\hat{I}_N}{V}\right)^2
+    \label{eq:mcint_var}
+\end{equation}
+\bluebox{
+So the standard error of our Monte Carlo estimator
+\begin{equation}
+    \hat{I}_N = \frac{V}{N} \sum_{i=1}^{N} g(\vec{x}_i)
+\end{equation}
+that is if we calculate $\hat{I}_N$ multiple times with different random samples, the standard deviation of these
+different estimates is
+ \begin{equation}
+    \boxed{\sigma_{\hat{I}_N} = V \sqrt{\frac{\sigma_g^2}{N}} \propto \frac{1}{\sqrt{N}}}
+ \end{equation}
+which is illustrated in Fig. \ref{fig:mcint}. This follows directly from the basic properties of the variance
+\begin{equation}
+    \text{for } X,Y \text{ independent} \quad \Var[X+Y] = \Var[X] + \Var[Y], \quad \Var[aX] = a^2 \Var[X]
+\end{equation}
+with
+\begin{equation}
+    \Var[\hat{I}_N] = \Var\left[\frac{V}{N} \sum_{i=1}^{N} g(\vec{x}_i)\right] = \frac{V^2}{N^2} \sum_{i=1}^{N} \Var[g(\vec{x}_i)] \underset{\vec{x}_i \text{ i.i.d.}}{=} \frac{V^2}{N} \Var[g(\vec{x})]
+\end{equation}
+}
+
+\subsubsection{Distribution of $\hat{I}_N$ and derivation of the central limit theorem\skipthis}
+The Monte Carlo Estimator is
+\begin{equation}
+    \hat{I}_N = \frac{V}{N} \sum_{i=1}^{N} g(\vec{x}_i) = \frac{1}{N} \sum_{i=1}^{N} y_i = \sum_{i=1}^{N} s_i, \quad y_i = V g(\vec{x}_i), \quad s_i = \frac{y_i}{N}
+\end{equation}
+by basic properties of variance and mean
+\begin{equation}
+    \begin{gathered}
+        \langle \hat{I}_N \rangle = N \langle s \rangle = \langle y \rangle  \\
+        \Var[\hat{I}_N] = N \Var[s] = \frac{1}{N} \Var[y] = \frac{V^2}{N} \Var[g(\vec{x})]
+    \end{gathered}
+\end{equation}
+\note{$p(y)$ is the distribution of $y$ over $V$ along the $y$-axis with
+\begin{equation}
+    \langle y \rangle = \int y p(y) \, dy = \int_{V} g(\vec{x}) \, d^d \vec{x}, \quad \int p(y) \, dy = 1
+\end{equation}
+\textbf{$p(y)$ might be any distribution.}
+}
+Applying the Central Limit Theorem (eq. \ref{eq:central_limit_theorem}) to the Monte Carlo Estimator
+(assuming the moments of $p(y)$ exist and are finite), we obtain
+\begin{equation}
+    \begin{aligned}
+        P_N(\hat{I}_N) &= \frac{1}{\sqrt{2\pi \Var[\hat{I}_N]}} \exp{\left( -\frac{(\hat{I}_N-\langle \hat{I}_N \rangle)^2}{2\Var[\hat{I}_N]} \right)} \\
+                       &= \frac{\sqrt{N}}{\sqrt{2\pi \sigma_y^2}} \exp{\left( -\frac{N(\hat{I}_N-\langle y \rangle)^2}{2\sigma_y^2} \right)}
+    \end{aligned}
+\end{equation}
+independent of the shape of $p(y)$ for $N$ sufficiently large.
+
+\paragraph{Derivation of the Central Limit Theorem by Fourier Transform} The central limit
+theorem can be derived by considering $P_N$ in Fourier space, where 
+the central ingredient will simply be
+\begin{equation}
+    \exp{x} = \lim_{N \rightarrow \infty} \left(1 + \frac{x}{N}\right)^N
+\end{equation}
+which is also approximately true for large $N$.
+\bluebox{\textbf{Distribution of the sum of independent random variables}: Consider \textbf{independent} variables $X,Y$ with PDFs $f_X$ and $f_Y$. The PDF of the sum $Z = X + Y$
+is naturally the convolution
+\begin{equation}
+    f_Z(z)=\int_{-\infty}^{\infty} \underbrace{f_X(x) f_Y(z-x)}_{x+(z-x) = z} d x
+\end{equation}
+Another way to write this is
+\begin{equation}
+    f_Z(z)=\int f_X(x) f_Y(y) \delta(z-(x+y)) \, d x \, d y
+\end{equation}
+which one can easily see is equivalent to the convolution and also makes intuitive sense - the $\delta$-function
+ensures that the sum of $x$ and $y$ is $z$.
+}
+Analogously to the two-variable case, we write
+\begin{equation}
+    P_N\left(\hat{I}_N\right)=\int \delta\left(\hat{I}_N-\sum_i \frac{y_i}{N}\right) p\left(y_1\right) p\left(y_2\right) \cdots p\left(y_N\right) \mathrm{d} y_1 \mathrm{~d} y_1 \cdots \mathrm{d} y_N
+\end{equation}
+Based on the Fourier transform and expansion of $p(y)$
+\begin{equation}
+    \begin{aligned}
+        \hat{p}(k)&=\int p(y) \exp{\left(i k(y-\langle y\rangle)\right)} \, \mathrm{d} y \\
+        \underset{\text{Series Expansion}}&= \int p(y) \left[ 1 + ik(y-\langle y\rangle) - \frac{k^2}{2}(y-\langle y\rangle)^2 + \cdots \right] \, \mathrm{d} y \\
+        &= 1 - \frac{k^2}{2} \sigma_y^2 + \cdots
+    \end{aligned}
+\end{equation}
+we find the Fourier transform of $P_N$ to be
+\begin{equation}
+    \begin{aligned}
+    \hat{P}_N(k) & =\int P_N\left(\hat{I}_N\right) \exp{\left(i k\left(I_N-\left\langle I_N\right\rangle\right)\right)} \mathrm{d} I_N \\
+    \underset{\langle \hat{I}_N \rangle = \langle y \rangle}&= \int p\left(y_1\right) \cdots p\left(y_N\right) \exp{\left(i \frac{k}{N}\left(y_1-\left\langle y_1\right\rangle+y_2-\left\langle y_2\right\rangle+\ldots+y_N-\left\langle y_N\right\rangle\right)\right)} \mathrm{d} y_1 \cdots \mathrm{d} y_N \\
+    &= \left[\hat{p}\left(\frac{k}{N}\right)\right]^N \\
+    \underset{\text{series expansion of } \hat{p}}&= \left( 1 - \frac{k^2 \sigma_y^2}{2N^2} \right)^N \\
+    \underset{N \text{ large}}&\approxeq \exp{\left( - \frac{k^2 \sigma_y^2}{2N} \right)}
+    \end{aligned}
+\end{equation}
+where the inverse Fourier transform of $\hat{P}_N(k)$
+\begin{equation}
+    P_N\left(\hat{I}_N\right)=\frac{1}{2 \pi} \int \exp{\left(-i k\left(I_N-\left\langle I_N\right\rangle\right)\right)} \hat{P}_N(k) \mathrm{d} k
+\end{equation}
+yields the previously stated result for $P_N\left(\hat{I}_N\right)$\footnote{Insert the result for $\hat{P}_N(k)$, complete the square and use the normalization of the normal distribution
+or the Gaussian integral $\int \exp \left(-\alpha x^2\right) \mathrm{d} x=\sqrt{\frac{\pi}{\alpha}}$.}.
+
+\subsubsection{Illustrative Example of Monte Carlo Integration}
+Consider the integral
+\begin{equation}
+    I = \int_{0}^{1} g(x) dx, \quad g(x) = \exp{\left(-\frac{x^2}{2}\right)}
+\end{equation}
+Our Monte Carlo estimator for this integral is given by
+\begin{equation}
+    \hat{I}_N = \frac{1}{N} \sum_{i=1}^{N} g(x_i), \quad x_i \sim \mathcal{U}(0, 1)
+\end{equation}
+which is illustrated in Fig. \ref{fig:mcint}. The higher the number of sampled points $N$ the lower the variance of our estimator; the lower the variance of $g$ along the $y$ axis, the lower the variance of our estimator.
+
+\begin{figure}[!htb]
+ \centering
+ \includesvg[width=1\textwidth]{figures/mc_int.svg}\hfill
+ \caption{Illustration of Monte Carlo Integration for $I = \int_{0}^{1} \exp{\left(-\frac{x^2}{2}\right)} dx$}
+ \label{fig:mcint}
+\end{figure}
+
+\subsubsection{Comparison to other techniques - when to use Monte Carlo integration?}
+\paragraph*{Error of standard methods} In a standard integration scheme like the midpoint rule
+or Simpsons rule\footnote{$\int_a^b f(x) d x \approx \frac{b-a}{6}\left[f(a)+4 f\left(\frac{a+b}{2}\right)+f(b)\right]$
+which can be derived by approximating the function $f$ by a quadratic polynomial and integrating this polynomial.} each
+dimension is divided into $n$ regularly space points, so that we have $N = n^d$ points in total. The error scales with
+\begin{equation}
+    \text{midpoint or trapezoidal rule } \propto \frac{1}{n^2}, \quad \text{Simpson's rule } \propto \frac{1}{n^4} = \frac{1}{N^{\frac{4}{d}}}
+\end{equation}
+\redbox{In these \textit{regular} methods, adding more points to the integration (increasing $N$) helps less and less the higher we go 
+in dimension - e.g. for Simpson's rule $\text{err} \propto \frac{1}{N^{\frac{4}{d}}}$. For a standard method if we want
+$10$ points per dimension with $d = 10$ we already need $10^{10}$ function evaluations - infeasible (e.g. high-dimensional integrations in Machine Learning).}
+\greenbox{On the other hand in Monte Carlo integration the error scales with $\frac{1}{N^\frac{1}{2}}$ independent of the dimensionality $d$.}
+\bluebox{\textbf{Starting at what dimension of the integral $d$ will MC integration have a more
+favorable error scaling compared to Simpson's rule?} Setting $\frac{1}{N^{\frac{4}{d}}} = \frac{1}{N^\frac{1}{2}}$ yields that starting at $d = 8$ 
+Monte Carlo Integration's error will reduce more quickly if we increase $N$ the number of points (/ function evaluations) used for the integration.}
+
+\paragraph{Intuition for the better scaling} One intuition for this advantage of Monte Carlo is that the
+higher the dimension, the more evenly pairs of random points are spread with respect to their pair-wise distance
+- normally known as the curse of dimensionality, illustrated in Fig. \ref{fig:curse}.
+
+\begin{figure}[!htb]
+ \centering
+ \includesvg[width=0.8\textwidth]{figures/distance_hist.svg}\hfill
+ \caption{In higher dimensions, pairwise distances between random points show a sharper distribution around the mean distance
+ (a more even distribution in space)}
+ \label{fig:curse}
+\end{figure}
+
+\subsubsection{Reducing the variance of the Monte Carlo Estimator}
+
+\subsubsubsection{Antithetic Estimators\skipthis}
+
+Two random variables with the same distribution on the same probability space are called \textit{antithetic}, if their covariance is negative.
+We can use such antithetic variables to reduce the variance of a Monte Carlo estimator.
+
+This motivates the following ansatz
+
+\begin{equation}
+    \begin{multlined}
+        I := \int_{0}^{1} g(x) dx, \quad \hat{I}_{anti} = \frac{\hat{I}_{N / 2} + \tilde{I}_{N / 2}}{2} \\
+        \hat{I}_{N / 2} = \frac{1}{N / 2} \sum_{i=1}^{N / 2} g(u_i), \quad \tilde{I}_{N / 2} = \frac{1}{N / 2} \sum_{i=1}^{N / 2} g(1 - u_i), \quad u_i \sim \mathcal{U}(0, 1)
+    \end{multlined}
+\end{equation}
+
+with
+
+\begin{equation}
+    \Var[\hat{I}_{anti}] = \frac{1}{4} \left(\Var[\hat{I}_{N / 2}] + \Var[\tilde{I}_{N / 2}] + 2 \Cov[\hat{I}_{N / 2}, \tilde{I}_{N / 2}]\right) \explain{=}{\text{see eq. \ref{eq:mcint_var}}} \Var[\hat{I}_N] + \frac{1}{2} \Cov[\hat{I}_{N / 2}, \tilde{I}_{N / 2}]
+\end{equation}
+
+where for $g$ continuous and monotonic, $\Cov[\hat{I}_{N / 2}, \tilde{I}_{N / 2}]$ is negative, as $U$ and $1 - U$ with $U \sim \mathcal{U}(0, 1)$ are negatively correlated. So we can reduce the variance compared to an estimator $\hat{I}_N$ using the same number of function 
+evaluation and only half the number of random numbers.
+
+Let us give an intuition why using antithetic evaluation points makes sense for estimating an integral of a monotonic function from $0$ to $1$. Using uniform antithetic variables we create pairs of points $(x_i, 1 - x_i)$, which are symmetric around $x = 0.5$ and as of the monotony of the function $g$ we want to integrate, we obtain a better balance between sampling points where $g$ is large and where $g$ is small, reducing the variance of the estimate.
+
+\textbf{Example of using Antithetic Estimators}
+\par
+% Notice the even distribution of points around (a+b) / 2 by constructing yielding an advantage over standard M
+Consider the integral
+\begin{equation}
+    I = \int_{0}^{2} \frac{1}{1 + x^2} dx \explain{=}{\text{exact solution}} \arctan(2) \approx 1.107149
+\end{equation}
+Estimates based on the standard Monte Carlo estimator and the antithetic estimator are given in table \ref{tab:antithetic} and illustrated in Fig. \ref{fig:mc_antithetic}. A relative reduction in standard deviation of roughly 80\% is achieved using the antithetic estimator.
+
+% make table for results with N = 100 and seed = 1234 for results
+% MC: est, std, conf. int: 1.09562114 0.01677497 [1.06274280 1.12849948]
+% MC anti: est, std, conf. int: 1.105492851 0.003340705 [1.098945189 1.112040513]
+% Relative reduction in standard deviation: 0.8008518
+\begin{table}[!htb]
+    \centering
+    \begin{tabular}{|c|c|c|c|}
+        \hline
+        Estimator & Estimate & Standard Deviation & 95\% Confidence Interval \\
+        \hline
+        Standard Monte Carlo & 1.096 & 0.017 & [1.0627 1.128] \\
+        Antithetic Monte Carlo & 1.106 & 0.0033 & [1.099 1.112] \\
+        \hline
+    \end{tabular}
+    \caption{Rounded estimates for the integral $\int_{0}^{2} \frac{1}{1 + x^2} dx$ using the standard Monte Carlo estimator and the antithetic Monte Carlo estimator for $N = 100$ samples with seed $1234$}
+    \label{tab:antithetic}
+\end{table}
+
+\begin{figure}[!htb]
+    \centering
+    \includesvg[width=1\textwidth]{figures/mc_anti.svg}\hfill
+    \caption{Illustration of Monte Carlo Integration with Antithetic Variables. Notice the even distribution of points around $\frac{a+b}{2} = 1$ by construction yielding an advantage over the standard Monte Carlo estimator.}
+    \label{fig:mc_antithetic}
+\end{figure}
+
+\subsubsubsection{Importance Sampling}
+
+\problem{Consider we have a sharply peaked function $g(x)$ over the domain of integration. In this case using evaluation points sampled
+from the uniform will be inefficient.}
+\greenbox{\textbf{Importance sampling idea:} Preferably choose points where the integrand is large. This is done by sampling
+from a distribution $f(x)$ similarly shaped as $g(x)$ but from which we can easily sample (e.g. by direct inversion\footnote{
+Note that for the inverse transform we need the inverse CDF, so we need to integrate the PDF. So choosing $f(x)$ itself
+as $g(x)$ is non-sense as we would need to integrate $f(x)$ to obtain the CDF.} or the rejection method).}
+
+The higher the variance of the output of the function $g(x)$ over the domain of integration, the higher
+the variance in our Monte Carlo Estimate for our integral. 
+
+\begin{equation}
+    \begin{multlined}
+        I := \int_{V} g(x) dx = \int_{V} \frac{g(x)}{f(x)} f(x) dx, \quad I_N = \frac{1}{N} \sum_{i=1}^{N} \frac{g(x_i)}{f(x_i)} \\
+        \text{sample} \left\{x_i\right\}_{i=1,...,N} \text{drawn from } f(x) \text{ limited to } V
+    \end{multlined}
+    \label{eq:importance_sampling}
+\end{equation}
+
+Let us as an example tackle the integral
+
+\begin{equation}
+    I = \int_{0}^{1} \frac{4}{1+x^2} dx \explain{=}{\text{exact solution}} \pi
+\end{equation}
+
+using the importance sampling function $f(x) = \frac{4 - 2x}{3}$ on $0 \leq x \leq 1$. We can sample
+from $f(x)$ using the inverse transform method using the CDF $F(x) = \frac{4x - x^2}{3}$ (with $F(1) = 1$ as we want) so $F^{-1}(u) = 2 - \sqrt{4 - 3u}$. We can then
+simply use equation \ref{eq:importance_sampling} to obtain an estimate.
+
+The importance sampling approach compared to the standard Monte Carlo approach is illustrated in Fig. \ref{fig:mc_impA} and \ref{fig:mc_impB}. There it is easy to see how
+effectively integrating a flatter function is to our advantage.
+
+\greenbox{\textbf{Advantage of Importance Sampling}: As we can see in Fig. \ref{fig:mc_impA} the flatter $h(x) := \frac{g(x)}{f(x)}$ (best $h \propto g$ as achievable in lattice Monte Carlo) (mind the different naming in the figure) the sharper
+the probability distribution $p(h)$ (a limited range of $h$ values with higher probabilities), the smaller the Monte Carlo error $\sigma_{\hat{I}_N} = \sqrt{\frac{\sigma_h^2}{N}}$.}
+
+\begin{figure}[!htb]
+    \centering
+    \includesvg[width=1\textwidth]{figures/mc_imp_N_10.svg}\hfill
+    \caption{Illustration of Monte Carlo Integration with Importance Sampling for $N=10$ samples.}
+    \label{fig:mc_impA}
+\end{figure}
+
+\begin{figure}[!htb]
+    \centering
+    \includesvg[width=1\textwidth]{figures/mc_imp_N_200.svg}\hfill
+    \caption{Illustration of Monte Carlo Integration with Importance Sampling for $N=200$ samples.}
+    \label{fig:mc_impB}
+\end{figure}
