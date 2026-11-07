@@ -23,6 +23,9 @@ formulate them mathematically in terms of
 Once we have the problem formulation, we seek an appropriate optimization strategy to 
 find $\theta^* = \argmin_\theta L(\theta)$ under the specified constraints.
 
+Note that the parameter space might be very high-dimensional, e.g. more than a trillion ($10^{12}$)
+in frontier large-large models as of late 2026 such as \href{https://www.kimi.ai/blog/kimi-k3}{Kimi K3}.
+
 To get a feeling for what such an objective function might typically look like, let us consider a non-linear fit. Given the data $(t_i, y_i), i=1,...,N$ we want
 to find parameters $\vec{\theta}$ in a model $f$ (e.g. polynomial coefficients, weights in a neural network, ...) which minimize the residual sum
 \begin{equation}
@@ -33,7 +36,7 @@ to find parameters $\vec{\theta}$ in a model $f$ (e.g. polynomial coefficients, 
 Let us consider a very simple optimization example. The profile of a pond is described by
 $L_\text{easy}: [-1, 2] \to \mathbb{R}, L_\text{easy}(x) = x^3 - 3x - 2$, our goal is to find the deepest point
 in the pond, $x^* = \argmin_x L_\text{easy}(x)$. All points where the gradient is zero are to be 
-considered as potential local minima as $x^* \, \text{is a local minimum} \, \to L_\text{easy}'(x^*) = 0$
+considered as potential local minima because if $x^*$ is a local minimum then $L_\text{easy}'(x^*) = 0$
 (necessary condition). If for such a point further $L''(x^*) > 0$ holds (sufficient condition), 
 $x^*$ is a local minimum.\footnote{If $L_\text{easy}''(x^*) = 0$ the point might still be a local minimum, namely if the first
 nonzero derivative $f^{(n)}(x^*) > 0$ and $n$ is even.} We additionally have to check the edges of the domain as 
@@ -42,7 +45,7 @@ potential absolute minima.
 In our example $L_\text{easy}'(x) = 3x^2 - 3$ and $L_\text{easy}''(x) = 6x$. Candidates for the minimum 
 are found by solving for the roots of $L_\text{easy}'(x) = 3x^2 - 3$. The first derivative $L_\text{easy}'$ is a 
 second-degree polynomial and there is an analytical expression for the roots of 
-second-order polynomials. Namely, for a polynomial of the form $p_2(x) = ax^2 + bx + c$,
+second-degree polynomials. Namely, for a polynomial of the form $p_2(x) = ax^2 + bx + c$,
 by completing the square, one finds $x_{\pm} = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}$. In our case, we get
 
 \begin{equation}
@@ -55,7 +58,7 @@ We then calculate the function values at the local minimum ($L_\text{easy}(x_+) 
 
 \yellowbox{By the necessary condition $L'(x^*) = 0$ we turned the minimization problem into a root-finding problem.
 In this very simple example the root-finding problem could be solved analytically, as $L_\text{easy}'$ turned out to be
-a second-order polynomial. Generally and typically this is not the case. Even if the first derivative was only (an irreducible) fifth-degree polynomial,
+a second-degree polynomial. Generally and typically this is not the case. Even if the first derivative was only (an irreducible) fifth-degree polynomial,
 e.g. for $L_\text{hard}(x)=0.3 x^6-0.9 x^5-0.9 x^4+3.35 x^3+1.85 x^2-3.8 x-2.6$ as in Fig.~\ref{fig:objective_functions},
 there would no longer be a closed form analytic solution to the root finding problem -
 and generally $L'$ will not be a polynomial at all, as illustrated by the contours of the Mariana Trench in Fig.~\ref{fig:mariana_trench}.}
@@ -112,7 +115,7 @@ typically only have local information in terms of evaluations of the objective f
 its derivatives. Derivatives give important information on how the function 
 changes with respect to parameter variations. To get to non-linear optimization we therefore
 first need to understand basic aspects of function evaluations on computers as well as 
-fundamentals of numerical derivatives. Further non-linear optimization will often
+fundamentals of numerical derivatives. Additionally, non-linear optimization will often
 require solving root-finding problems and linear systems, such that these topics are also 
 briefly covered.
 

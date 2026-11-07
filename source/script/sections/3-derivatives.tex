@@ -1,81 +1,56 @@
 \section{Numerical Derivatives}
 \thispagestyle{plain}
 
-The derivative of a function $f: \mathbb{R} \to \mathbb{R}$
-at $x \in \mathbb{R}$ is defined as
+In optimization, derivatives give important information on how the objective function 
+changes with respect to parameter variations. For an objective $L: \mathbb{R}^N \to R$ with 
+$N$ parameters, we are interested in the gradient
 
 \begin{equation}
-    f'(x) := \lim_{\delta \to 0} \frac{f(x+\delta)-f(x)}{\delta}
+    \vec{\nabla} L(\vec{\theta}) = \begin{pmatrix}
+        \frac{\partial L}{\partial \theta_1}(\vec{\theta}) \\
+        \frac{\partial L}{\partial \theta_2}(\vec{\theta}) \\
+        \vdots \\
+        \frac{\partial L}{\partial \theta_N}(\vec{\theta}) \\
+    \end{pmatrix} \in \mathbb{R}^{N}
 \end{equation}
 
-and I assume you to be familiar with various \textit{symbolic} differentiation
-rules, e.g. $\frac{d\sin}{dx}(x) = \cos(x)$.
+and the Hessian matrix
 
-Consider the function $f$ is the output of a (possibly complex) computer program - how
-would you calculate the derivative? There are two general options:
+\begin{equation}
+    \mat{H}_L =  \left( \frac{\partial^2 L}{\partial \theta_i \partial \theta_j} \right)_{i,j=1,\dots,N} \in \mathbb{R}^{N \times N}
+\end{equation}
+
+which is the Jacobian of the gradient. 
+
+There are three principal ways of calculating such derivatives on the computer
 
 \begin{itemize}
-    \item \textbf{finite differencing}: one approximates the derivative at a given point $x$ based on evaluations of $f$
-    \item \textbf{automatic differentiation}: the primitive building blocks of the program come with pre-implemented derivatives,
-    the chain rule is applied to differentiate $f$
+    \item \textbf{symbolic derivatives}: we calculate the derivatives by hand and 
+    implement them manually on the computer, however expressions can become very large 
+    and symbolic derivations become impossible when the objective itself is a complex computer
+    program
+    \item \textbf{finite differencing}: one approximates the derivative at a given point based on function evaluations around that point; there is a trade-off between truncation and floating-point error
+    \item \textbf{automatic differentiation}: based on the implementation of the function, derivatives are calculated
+    via the chain rule; for this the primitive building blocks with which the function was programmed must come with
+    pre-implemented derivatives; numerical frameworks like \texttt{JAX} or \texttt{Pytorch} support this 
+    out of the box
 \end{itemize}
 
+As differentiation is important beyond optimization, instead of our objective $L(\theta)$ we will
+consider a general function $f: \mathbb{R}^N \rightarrow \mathbb{R}^M$ here. When we want to calculate
+the gradient of an objective function $M = 1$, when we want to calculate the Hessian, $f$ itself is
+the gradient and $M = N$.
+
 \subsection{Finite differencing}
+
+Consider $f: \mathbb{R} \to \mathbb{R}$.
 
 \bluebox{\textbf{Aim:} Approximate $f'(x)$ based on evaluations of $f$.}
 
 Such approximations can be derived based on Taylor expansion.
 
-\subsubsection{Taylor expansion}
-
-In the vicinity of a point, Taylor expansion approximates a function with a polynomial.
-
-Let $I \subset \mathbb{R}$ and $x_0$ an inner point of $I$. Consider a function $f: \mathbb{R} \to \mathbb{R}$
-which is $n$ times continuously differentiable on $I$ and $n+1$ times differentiable inside $I$.
-
-For all $x \in I$ we can Taylor expand
-
-\begin{equation}
-    f(x) = T_n(x) + R_n(x)
-\end{equation}
-
-where $T_n$ is the degree-$n$ polynomial
-
-\begin{equation}
-    T_n(x) = \sum_{k = 0}^{n} \frac{f^{(k)}(x_0)}{k!} (x - x_0)^k
-\end{equation}
-
-and $R_n(x)$ is a remainder, in \textit{Lagrange form} given by
-
-\begin{equation}
-    R_n(x) = \frac{f^{(n+1)}(\eta)}{(n+1)!}(x-x_0)^{n+1} \in \mathcal{O}(|x-x_0|^{n+1}), \quad \eta \in [x_0, x]
-\end{equation}
-
-where we used Landaus big-$\mathcal{O}$ notation.
-
-\greybox{\textbf{Landau notation}:
-\begin{itemize}
-    \item little $o$: $f \in o(g) \iff \lim_{x \to a} \left| \frac{f(x)}{g(x)} \right| = 0$ ($f$ grows slower than $g$)
-    \item big $\mathcal{O}$: $f \in \mathcal{O}(g) \iff \limsup_{x \to a} \left| \frac{f(x)}{g(x)} \right| < \infty$ ($f$ grows at most as fast as $g$)
-\end{itemize}
-}
-
-Consider $x = x_0 + \Delta x$, then we compactly write
-
-\begin{equation}
-    \boxed{
-    f(x_0 + \Delta x) = \sum_{k = 0}^{n} \frac{f^{(k)}(x_0)}{k!} \Delta x^k + \mathcal{O}(\Delta x^{n+1})
-    }
-\end{equation}
-
-The interpolation error is of order $n+1$.
-
-\subsubsection{Finite differencing}
-
 Let us discretize a function $f:\mathbb{R} \to \mathbb{R}$ to a grid of evaluations $f_i = f(x_i)$ at points
 $x_i$ with $x_{i+1} = x_{i} + \Delta x$. We will denote $f'_i \equiv \frac{df}{dx}(x_i), f''_i \equiv \frac{d^2f}{dx^2}(x_i),...$
-
-\subsubsubsection{Derivation of finite differencing formulas from Taylor expansion}
 
 By Taylor expansion, we can derive finite difference formulas for the derivatives.
 
@@ -115,11 +90,12 @@ We can also derive approximations for \textbf{higher-order derivatives}
     \end{gathered}
 \end{equation}
 
-\subsubsubsection{Truncation vs. floating point errors}
+\subsubsection{Problem I: Truncation vs. floating point errors}
 
 We would like to choose a small $\Delta x$ to reduce the truncation error. However, for very
-small $\Delta x$ cancellation occurs (as we subtract very similar numbers,
-e.g. $f_{i+1}$ and $f_{i}$, magnified by dividing by a small number) 
+small $\Delta x$ cancellation occurs (as we subtract very similar numbers
+e.g. $f_{i+1}$ and $f_{i}$ such that they differ only in the last digits of the mantissa which poorly resolves
+the true difference, magnified by dividing by a small number) 
 and the error in our approximation is dominated by the floating 
 point error (see e.g. Fig. 3 in \cite{baydin18} and \cite{sauer25}).
 
@@ -144,14 +120,36 @@ where by our assumption $\epsilon_{i - 1} - \epsilon_{i + 1} \leq 2\epsilon_\tex
 
 \greybox{\textbf{Task to the reader:} Show that the error term is minimal for $\Delta x \sim \epsilon_\text{mach}^{1/3}$.}
 
+\subsubsection{Problem II: Evaluation cost}
+
+Now consider our function is a multivariate loss $L: \mathbb{R}^N \to \mathbb{R}$. Forward
+differencing to calculate the gradient is given by
+
+\begin{equation}
+    \vec{\nabla} L(\vec{\theta}) = \frac{1}{\Delta \theta}\begin{pmatrix}
+        L(\vec{\theta} + \hat{\vec{e}}_1 \Delta \theta) - L(\vec{\theta}) \\
+        L(\vec{\theta} + \hat{\vec{e}}_2 \Delta \theta) - L(\vec{\theta}) \\
+        \vdots \\
+        L(\vec{\theta} + \hat{\vec{e}}_N \Delta \theta) - L(\vec{\theta}) \\
+    \end{pmatrix} + \mathcal{O}(\Delta \theta)\in \mathbb{R}^{N}
+\end{equation}
+
+with $\hat{\vec{e}}_i \in \mathbb{R}^N, (\hat{\vec{e}}_i)_j = \delta_{ij}$. This needs
+$N+1$ function evaluations - for a very high-dimensional optimization problem, this is 
+simply not feasible.
+
+\greybox{\textbf{Task to the reader:} How many function evaluations would the central difference formula need?}
+
 \subsection{Introducing Automatic Differentiation}
 \label{app:autodiff}
 
-Consider we are interested in the derivatives of a function $f: \mathbb{R}^n \rightarrow \mathbb{R}^m$,
-e.g. the simulation output as a function of the parameters.
-
-Based on the chain rule and known derivatives of a set of primitive operations,
-we can efficiently and accurately (to machine precision) calculate these derivatives.
+Is there a way to improve upon finite differencing, faster and more exact?
+Consider the function $f: \mathbb{R}^n \rightarrow \mathbb{R}^m$ is implemented
+on the computer - the function is not a black box but build from a certain set 
+of primitive building blocks. This knowledge - captured in a computational graph
+- will allow us to calculate accurate derivatives very quickly. Based on the chain 
+rule and known derivatives of a set of primitive operations, we can efficiently 
+and accurately (to machine precision) calculate derivatives.
 
 \greenbox{
     Intuitively
