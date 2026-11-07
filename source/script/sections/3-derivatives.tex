@@ -1,0 +1,354 @@
+\section{Numerical Derivatives}
+\thispagestyle{plain}
+
+The derivative of a function $f: \mathbb{R} \to \mathbb{R}$
+at $x \in \mathbb{R}$ is defined as
+
+\begin{equation}
+    f'(x) := \lim_{\delta \to 0} \frac{f(x+\delta)-f(x)}{\delta}
+\end{equation}
+
+and I assume you to be familiar with various \textit{symbolic} differentiation
+rules, e.g. $\frac{d\sin}{dx}(x) = \cos(x)$.
+
+Consider the function $f$ is the output of a (possibly complex) computer program - how
+would you calculate the derivative? There are two general options:
+
+\begin{itemize}
+    \item \textbf{finite differencing}: one approximates the derivative at a given point $x$ based on evaluations of $f$
+    \item \textbf{automatic differentiation}: the primitive building blocks of the program come with pre-implemented derivatives,
+    the chain rule is applied to differentiate $f$
+\end{itemize}
+
+\subsection{Finite differencing}
+
+\bluebox{\textbf{Aim:} Approximate $f'(x)$ based on evaluations of $f$.}
+
+Such approximations can be derived based on Taylor expansion.
+
+\subsubsection{Taylor expansion}
+
+In the vicinity of a point, Taylor expansion approximates a function with a polynomial.
+
+Let $I \subset \mathbb{R}$ and $x_0$ an inner point of $I$. Consider a function $f: \mathbb{R} \to \mathbb{R}$
+which is $n$ times continuously differentiable on $I$ and $n+1$ times differentiable inside $I$.
+
+For all $x \in I$ we can Taylor expand
+
+\begin{equation}
+    f(x) = T_n(x) + R_n(x)
+\end{equation}
+
+where $T_n$ is the degree-$n$ polynomial
+
+\begin{equation}
+    T_n(x) = \sum_{k = 0}^{n} \frac{f^{(k)}(x_0)}{k!} (x - x_0)^k
+\end{equation}
+
+and $R_n(x)$ is a remainder, in \textit{Lagrange form} given by
+
+\begin{equation}
+    R_n(x) = \frac{f^{(n+1)}(\eta)}{(n+1)!}(x-x_0)^{n+1} \in \mathcal{O}(|x-x_0|^{n+1}), \quad \eta \in [x_0, x]
+\end{equation}
+
+where we used Landaus big-$\mathcal{O}$ notation.
+
+\greybox{\textbf{Landau notation}:
+\begin{itemize}
+    \item little $o$: $f \in o(g) \iff \lim_{x \to a} \left| \frac{f(x)}{g(x)} \right| = 0$ ($f$ grows slower than $g$)
+    \item big $\mathcal{O}$: $f \in \mathcal{O}(g) \iff \limsup_{x \to a} \left| \frac{f(x)}{g(x)} \right| < \infty$ ($f$ grows at most as fast as $g$)
+\end{itemize}
+}
+
+Consider $x = x_0 + \Delta x$, then we compactly write
+
+\begin{equation}
+    \boxed{
+    f(x_0 + \Delta x) = \sum_{k = 0}^{n} \frac{f^{(k)}(x_0)}{k!} \Delta x^k + \mathcal{O}(\Delta x^{n+1})
+    }
+\end{equation}
+
+The interpolation error is of order $n+1$.
+
+\subsubsection{Finite differencing}
+
+Let us discretize a function $f:\mathbb{R} \to \mathbb{R}$ to a grid of evaluations $f_i = f(x_i)$ at points
+$x_i$ with $x_{i+1} = x_{i} + \Delta x$. We will denote $f'_i \equiv \frac{df}{dx}(x_i), f''_i \equiv \frac{d^2f}{dx^2}(x_i),...$
+
+\subsubsubsection{Derivation of finite differencing formulas from Taylor expansion}
+
+By Taylor expansion, we can derive finite difference formulas for the derivatives.
+
+\begin{itemize}
+    \item By a forward Taylor expansion up to first order
+            \begin{equation}
+                f_{i+1} = f_{i} + \Delta x \, f'_i + \mathcal{O}(\Delta x^2) \quad \rightarrow \quad f'_i = \frac{f_{i+1} - f_{i}}{\Delta x} + \mathcal{O}(\Delta x)
+            \end{equation}
+          we yield the \textbf{first order forward difference} formula.
+    \item Likewise,
+        \begin{equation}
+            f_{i-1} = f_{i} - \Delta x \, f'_i + \mathcal{O}(\Delta x^2) \quad \rightarrow \quad f'_i = \frac{f_{i} - f_{i-1}}{\Delta x} + \mathcal{O}(\Delta x)
+        \end{equation}
+          yields the \textbf{first order backward difference} formula.
+\end{itemize}
+
+By considering more evaluation points, we can reach higher orders in the \textit{truncation error}:
+
+\begin{equation}
+    \left. \begin{matrix}
+        f_{i+1} = f_{i} + \Delta x \, f'_i + \frac{1}{2} f''_i \Delta x^2 + \mathcal{O}(\Delta x^3) \\
+        f_{i-1} = f_{i} - \Delta x \, f'_i + \frac{1}{2} f''_i \Delta x^2 + \mathcal{O}(\Delta x^3)
+    \end{matrix} \right\} \rightarrow f'_i = \frac{f_{i+1} - f_{i-1}}{2 \Delta x} + \mathcal{O}(\Delta x^2)
+\end{equation}
+
+here the \textbf{second order central difference} formula.
+
+We can also derive approximations for \textbf{higher-order derivatives}
+
+\begin{equation}
+    \begin{gathered}
+        \left. \begin{matrix}
+            f_{i+1} = f_{i} + \Delta x \, f'_i + \frac{1}{2} f''_i \Delta x^2 + \frac{1}{6} f'''_i \Delta x^3 + \mathcal{O}(\Delta x^4) \\
+            f_{i-1} = f_{i} - \Delta x \, f'_i + \frac{1}{2} f''_i \Delta x^2 - \frac{1}{6} f'''_i \Delta x^3 + \mathcal{O}(\Delta x^4)
+        \end{matrix} \right\} \\
+        \rightarrow f''_i = \frac{f_{i+1} - 2 f_{i}  + f_{i-1}}{\Delta x^2} + \mathcal{O}(\Delta x^2)
+    \end{gathered}
+\end{equation}
+
+\subsubsubsection{Truncation vs. floating point errors}
+
+We would like to choose a small $\Delta x$ to reduce the truncation error. However, for very
+small $\Delta x$ cancellation occurs (as we subtract very similar numbers,
+e.g. $f_{i+1}$ and $f_{i}$, magnified by dividing by a small number) 
+and the error in our approximation is dominated by the floating 
+point error (see e.g. Fig. 3 in \cite{baydin18} and \cite{sauer25}).
+
+Let us consider the \textbf{central difference formula} and assume
+floating point representations
+
+\begin{equation}
+    \hat{f}_i = f_i + \epsilon_i, \quad \text{assume} \, |\epsilon_i| \leq \epsilon_\text{mach}
+\end{equation}
+
+such that
+
+\begin{equation}
+    f'_i = \frac{\hat{f}_{i+1} - \epsilon_{i + 1} - \hat{f}_{i-1} + \epsilon_{i - 1}}{2 \Delta x} + \mathcal{O}(\Delta x^2) = \frac{\hat{f}_{i+1} - \hat{f}_{i-1}}{2 \Delta x} + \mathcal{O}(\Delta x^2) + \frac{\epsilon_{i - 1} - \epsilon_{i + 1}}{2\Delta x}
+\end{equation}
+
+where by our assumption $\epsilon_{i - 1} - \epsilon_{i + 1} \leq 2\epsilon_\text{mach}$
+
+\begin{equation}
+    \underbrace{f'_i}_{\text{exact derivative}} = \underbrace{\frac{\hat{f}_{i+1} - \hat{f}_{i-1}}{2 \Delta x}}_{\text{finite difference}} + \underbrace{\mathcal{O}(\Delta x^2)}_{\text{truncation error}} + \underbrace{\mathcal{O}(\frac{\epsilon_\text{mach}}{\Delta x})}_{\text{floating point error}}
+\end{equation}
+
+\greybox{\textbf{Task to the reader:} Show that the error term is minimal for $\Delta x \sim \epsilon_\text{mach}^{1/3}$.}
+
+\subsection{Introducing Automatic Differentiation}
+\label{app:autodiff}
+
+Consider we are interested in the derivatives of a function $f: \mathbb{R}^n \rightarrow \mathbb{R}^m$,
+e.g. the simulation output as a function of the parameters.
+
+Based on the chain rule and known derivatives of a set of primitive operations,
+we can efficiently and accurately (to machine precision) calculate these derivatives.
+
+\greenbox{
+    Intuitively
+    \begin{itemize}
+        \item forward-mode automatic differentiation forward propagates
+        a perturbation $\vec{v} \in \mathbb{R}^n$ at $\vec{x}$ (with $\vec{v}$ sufficiently small
+        so we can linearize $\vec{f}$ around $\vec{x}$) in the input space through the computational graph of the function $\vec{f}$ to
+        a resulting perturbation $\left.\mat{J}_\vec{f}\right|_{\vec{x}} \vec{v}$ in the output space
+        \item backward-mode automatic differentiation relates output perturbations back to 
+        input perturbations, projecting perturbations in the output space
+        $\vec{p} \in \mathbb{R}^m$ onto the output perturbations caused by the base vectors of
+        the input space
+
+        \begin{equation}
+            \left.\mat{J}_\vec{f}^T\right|_{\vec{x}} \vec{p} =
+            \begin{pmatrix}
+            - & (\partial_{x_1} \vec{f})^T & - \\
+            - & (\partial_{x_2} \vec{f})^T & - \\
+            & \vdots & \\
+            - & (\partial_{x_n} \vec{f})^T & -
+            \end{pmatrix}
+            \vec{p}
+            = \begin{pmatrix}
+            (\partial_{x_1} \vec{f})^T \vec{p} \\
+            (\partial_{x_2} \vec{f})^T \vec{p} \\
+            \vdots \\
+            (\partial_{x_n} \vec{f})^T \vec{p}
+            \end{pmatrix}
+        \end{equation}
+
+        for a scalar output and $p = 1$ this amounts to the derivatives of this
+        output with respect to all inputs.
+    \end{itemize}
+}
+
+\subsubsection{Forward-mode automatic differentiation}
+
+In a simulation we typically start at initial conditions $\vec{x} \in \mathbb{R}^N$ on which
+we apply a chain of transformations, e.g.
+
+\begin{equation}
+    \vec{f} = \vec{g}_m \circ \cdots \circ \vec{g}_2 \circ \vec{g}_1, \quad \vec{f}(\vec{x}) = \vec{g}_m(\dots \vec{g}_2(\vec{g}_1(\vec{x})))
+\end{equation}
+
+with for simplicity $\vec{f},\vec{g}_m,\cdots,\vec{g}_1: \mathbb{R}^N \rightarrow \mathbb{R}^N$. We might be interested in
+the sensitivity of the simulation output to a wiggle $\vec{v}$ in the initial conditions as captured
+by the Jacobian vector product (JVP) $\mat{J}_\vec{f}(\vec{x}) \vec{v}$ with $\mat{J}_\vec{f}(\vec{x}) \in \mathbb{R}^{N \times N}$
+if we linearize $\vec{f}$ around $\vec{x}$.
+
+By the chain rule
+
+\begin{equation}
+    \mat{J}_\vec{f}(\vec{x}) = \mat{J}_{\vec{g}_m}(\vec{g}_{m-1},\cdots, g_1(\vec{x})) \cdots \mat{J}_{\vec{g}_2}(\vec{g}_1(\vec{x})) \mat{J}_{\vec{g}_1}(\vec{x})
+\end{equation}
+
+which we can calculate in $m - 1$ matrix-matrix multiplications, each scaling with $\mathcal{O}(N^3)$ (naively) (or e.g. $\mathcal{O}(N^{\log_2 7})$ with Strassen's algorithm \citep{strassen69}),
+leading to an overall scaling of calculating the Jacobian of $\mathcal{O}(mN^3)$. But for a JVP
+we don't actually need to compute the Jacobian, we can just evaluate
+
+\begin{equation}
+    \mat{J}_\vec{f}(\vec{x}) \vec{v} = \mat{J}_{\vec{g}_m}(\vec{g}_{m-1}(\cdots(g_1(\vec{x})))) \cdots \mat{J}_{\vec{g}_2}(\vec{g}_1(\vec{x})) \mat{J}_{\vec{g}_1}(\vec{x}) \vec{v}
+\end{equation}
+
+from right to left with $m-1$ matrix-vector products, each costing only $\mathcal{O}(N^2)$!
+
+If we capture the dependency structure of a composition of functions as a computational graph,
+with functions as nodes and dependencies as arrows, calculating the JVP amounts to
+\begin{itemize}
+    \item starting from the inputs evaluate the nodes to calculate the inputs to the next nodes (\textit{primals}) in a forward pass
+    \item in the same forward pass, starting at a \textit{tangent} $\vec{v}$ in the input space calculate the JVPs of the nodes (evaluated at the \textit{primals}), giving the \textit{tangents} to the following nodes
+\end{itemize}
+
+Forward differentiating through computational graphs is commonly called forward-mode
+automatic differentiation\footnote{We will also use \textit{autodiff} to refer to automatic differentiation.}, forwardpropagation, or, drawing from differential geometry
+terminology, pushforward.\footnote{More details regarding the relation to
+differential geometry can be found under \href{https://juliadiff.org/ChainRulesCore.jl/stable/maths/propagators.html}{https://juliadiff.org/ChainRulesCore.jl/stable/maths/propagators.html}.}
+
+\greenbox{Partial derivatives $\partial_{x_i}\vec{f}$ are JVPs with the basis vectors, $\partial_{x_i}\vec{f} = \mat{J}_\vec{f}\vec{\hat{e}}_i$.}
+
+\subsubsubsection{Example of forward differentiation through a computational graph}
+
+Consider the following composition of functions
+
+\begin{equation}
+    \vec{f}(\vec{x}) = 
+    \begin{pmatrix}
+        g(h(x_1,x_2)) \\
+        u(h(x_1, x_2), x_2)
+    \end{pmatrix}
+    \label{eq:example_composition}
+\end{equation}
+
+with some functions $g: \mathbb{R} \rightarrow \mathbb{R}, h: \mathbb{R}^2 \rightarrow \mathbb{R}, u: \mathbb{R}^2 \rightarrow \mathbb{R}$.
+As $\vec{f}$ is a composition of functions, a chain of dependencies,
+it makes sense to illustrate it in a computational graph with functions as nodes and dependencies
+as arrows, as done in Fig. \ref{fig:comp_graph}.
+
+\begin{figure}[!htb]
+ \centering
+ \includesvg[width=1.0\textwidth]{figures/comp_graph.svg}\hfill
+ \caption{Illustrated is the computational graph of a function $\vec{f}: \mathbb{R}^2 \rightarrow \mathbb{R}^2$ (given in Eq. \ref{eq:example_composition})
+ which is composed of functions $g: \mathbb{R} \rightarrow \mathbb{R}, h: \mathbb{R}^2 \rightarrow \mathbb{R}, u: \mathbb{R}^2 \rightarrow \mathbb{R}$
+ depicted as nodes in the computational graph. Input relations are depicted as arrows.}
+ \label{fig:comp_graph}
+\end{figure}
+
+Consider a Jacobian-vector-product (JVP), here for our example function $\vec{f}$
+
+\begin{equation}
+    \mat{J}_\vec{f} \vec{v} = \begin{pmatrix}
+                                (\partial_1 h)\,(\partial_1 g) & (\partial_2 h)\,(\partial_1 g) \\
+                                (\partial_1 h)\,(\partial_1 u) & (\partial_2 u) + (\partial_2 h)\,(\partial_1 u)
+                              \end{pmatrix} \vec{v}
+                            = \begin{pmatrix}
+                                (v_1\,\partial_1 h + v_2\,\partial_2 h)\,\partial_1 g \\
+                                (v_1\,\partial_1 h + v_2\,\partial_2 h)\,\partial_1 u + v_2\,\partial_2 u
+                              \end{pmatrix}
+    \label{eq:example_jvp}
+\end{equation}
+
+where $\partial_i$ denotes the partial derivative of a function with respect to its $i$-th argument.
+
+Calculating the JVP through the computational graph is illustrated in Fig. \ref{fig:forward_diff}.
+
+\begin{figure}[!htb]
+ \centering
+ \includesvg[width=1.0\textwidth]{figures/forward_diff.svg}\hfill
+ \caption{Illustrated is the forward differentiation through the function 
+ $\vec{f}$ (given in Eq. \ref{eq:example_composition}). The computational
+ graph is evaluated from left to right, the tangent expressions correspond
+ to the terms of the Jacobian-vector product as given in Eq. \ref{eq:example_jvp}.}
+ \label{fig:forward_diff}
+\end{figure}
+
+\subsubsection{Reverse-mode automatic differentiation}
+Let us reconsider our simulation $\vec{f} = \vec{g}_m \circ \cdots \circ \vec{g}_2 \circ \vec{g}_1$ from before
+but we apply a scalar function $L: \mathbb{R}^N \rightarrow \mathbb{R}$ to the simulation output $\vec{f}(\vec{x})$,
+e.g. a loss $L(\vec{f}(\vec{x})) = ||\vec{f}(\vec{x}) - \vec{y}_{exp}||^2$ to an experimental measurement $\vec{y}_{exp} \in \mathbb{R}^N$.
+
+To optimize $L$, we are interested in the gradient $\vec{\nabla}_\vec{x}L$, which we could calculate in $N$ forward
+differentiations (for each base vector $\vec{\hat{e}}_i, i = 1,...,N$).
+
+Let us write out this gradient
+
+\begin{equation}
+    \vec{\nabla}_\vec{x}L(\vec{f}(\vec{x})) = \mat{J}_\vec{f}^T \vec{\nabla}_\vec{f} L =  \mat{J}_{\vec{g}_1}^T(\vec{x}) \mat{J}_{\vec{g}_2}^T(\vec{g}_1(\vec{x})) \cdots \mat{J}_{\vec{g}_m}^T(\vec{g}_{m-1}(\cdots(g_1(\vec{x})))) \vec{\nabla}_\vec{f} L
+\end{equation}
+
+We see that calculating the gradient amounts to a Jacobian transpose vector product (J'VP). Similar
+to the forward-mode automatic differentiation rather than calculating the Jacobian matrix explicitly by matrix
+multiplication, we perform a chain of matrix vector products, here J'VPs. Note that the 
+transpose has permuted the order of the Jacobians - we now move backwards through our computational graph.
+
+\yellowbox{To evaluate the Jacobians, we need the evaluations $\vec{g}_1,...\vec{g}_{m-1}$ obtained in a \textit{forward pass}
+through the computational graph. Therefore, \textbf{reverse-mode autodiff has memory complexity
+scaling linearly with the number of algorithm iterations}, which can become a bottleneck.}
+
+\greenbox{We can calculate the gradient of a scalar function in a single backward pass through the computational graph
+(which must be preceded by a forward pass).}
+
+If we capture the dependency structure of a composition of functions as a computational graph,
+with functions as nodes and dependencies as arrows, calculating the J'VP amounts to
+\begin{itemize}
+    \item in a forward pass, evaluate all nodes, possibly precalculate the Jacobians of the nodes with respect to their inputs
+    \item starting from the output space calculate the J'VP backwards through the computational graph
+\end{itemize}
+
+Backward differentiation through a computational graph like this is commonly called reverse-mode
+automatic differentiation, backpropagation, or, again drawing from differential geometry terminology,
+pullback (of a differential form).
+
+\subsubsubsection{Example of backward differentiation through a computational graph}
+
+We consider the same example as before (Eq. \ref{eq:example_composition}). The J'VP reads
+
+\begin{equation}
+    \mat{J}_\vec{f}^T \vec{s} = \begin{pmatrix}
+                                (\partial_1 h)\,(\partial_1 g) & (\partial_2 h)\,(\partial_1 g) \\
+                                (\partial_1 h)\,(\partial_1 u) & (\partial_2 u) + (\partial_2 h)\,(\partial_1 u)
+                              \end{pmatrix}^T \vec{s}
+                            = \begin{pmatrix}
+                                (\partial_1 h)\,((\partial_1 g) s_1 + (\partial_1 u) s_2) \\
+                                (\partial_2 h)\,((\partial_1 g) s_1 + (\partial_1 u) s_2) + (\partial_2 u) s_2
+                              \end{pmatrix} 
+    \label{eq:example_vjp}
+\end{equation}
+
+which is illustrated on the computational graph in Fig. \ref{fig:backward_diff}. Often, one considers
+the transpose of the J'VP $(\mat{J}_\vec{f}^T \vec{s})^T=\vec{s}^T \mat{J}_\vec{f}$ and calls
+it Vector-Jacobian Product (VJP).
+
+\begin{figure}[!htb]
+ \centering
+ \includesvg[width=1.0\textwidth]{figures/backward_diff.svg}\hfill
+ \caption{Backward differentiation illustrated for Eq. \ref{eq:example_composition}, the result
+ from the backward pass corresponds to the Jacobian transpose vector product in Eq. \ref{eq:example_vjp}.}
+ \label{fig:backward_diff}
+\end{figure}
+
+\pagebreak

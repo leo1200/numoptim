@@ -1,104 +1,128 @@
 \section{Introduction}
 \thispagestyle{plain}
 
-From the Gaussian integral $\int_a^b \exp{(-x^2)} \, dx$ 
-and the motion of three bodies to fluid dynamics
-and weather prediction, many problems from 
-mathematics, science and engineering don't have
-\textit{nice analytical solutions}, i.e. compact
-expressions comprised of elementary functions.
+\subsection{Motivation and problem formulation}
+\textit{What is the optimal route an airplane can take from Munich to Cape Town?
+What is the optimal estimate of the position of the aircraft? What is the optimal shape 
+of its wings such that the ratio of lift to drag
+is maximized?} These are just a few optimization questions from applied engineering.
+In nature, we know optimality for instance from light beams which take 
+the quickest route.\footnote{More generally, nature fulfills a principle
+of stationary action, in Feynman's path integral perspective as of the 
+interference of all possible paths.} Optimization problems are ubiquitous and being able to solve
+them enables advancements in engineering and science. 
 
-The ability of computers to rapidly perform
-simple arithmetic operations opens new angles
-of attack for such problems.\footnote{For reference,
-the ENIAC computer developed in the Second World War could
-perform around $500$ simple operations per second while a modern
-GPU can perform more than $10^{12}$ of such \textit{floating-point operations} 
-per second.} Let us approximate the Gaussian integral only using
-elementary arithmetic operations. We can approximate
-the exponential function with a truncated power series
+To approach such problems, we first need to
+formulate them mathematically in terms of
+\begin{itemize}
+    \item defining a parameter space $\Theta$ and an objective $L: \Theta \to \mathbb{R}$, $L(\theta)$ might 
+    for instance measure the time a certain flight route $\theta$ takes
+    \item possibly formulating equality constraints $h_j(\theta) = 0$ and inequality constraints $g_i(\theta) \leq 0$, in our 
+    flight route example an inequality constraint might for instance be a minimum distance to other aircraft
+\end{itemize}
+Once we have the problem formulation, we seek an appropriate optimization strategy to 
+find $\theta^* = \argmin_\theta L(\theta)$ under the specified constraints.
 
+To get a feeling for what such an objective function might typically look like, let us consider a non-linear fit. Given the data $(t_i, y_i), i=1,...,N$ we want
+to find parameters $\vec{\theta}$ in a model $f$ (e.g. polynomial coefficients, weights in a neural network, ...) which minimize the residual sum
 \begin{equation}
-    \exp(x) = \sum_{k=0}^{\infty} \frac{x^k}{k!} \approx \sum_{k=0}^{N_\text{order}} \frac{x^k}{k!}
+    \vec{\theta}^* = \argmin_{\vec{\theta}} L(\vec{\theta}), \quad L(\vec{\theta}) = \sum_{i=1}^{N} |y_i - f_\vec{\theta}(t_i)|^2.
 \end{equation}
 
-and the integral with
+\subsection{A simple optimization example and analytical limitations}
+Let us consider a very simple optimization example. The profile of a pond is described by
+$L_\text{easy}: [-1, 2] \to \mathbb{R}, L_\text{easy}(x) = x^3 - 3x - 2$, our goal is to find the deepest point
+in the pond, $x^* = \argmin_x L_\text{easy}(x)$. All points where the gradient is zero are to be 
+considered as potential local minima as $x^* \, \text{is a local minimum} \, \to L_\text{easy}'(x^*) = 0$
+(necessary condition). If for such a point further $L''(x^*) > 0$ holds (sufficient condition), 
+$x^*$ is a local minimum.\footnote{If $L_\text{easy}''(x^*) = 0$ the point might still be a local minimum, namely if the first
+nonzero derivative $f^{(n)}(x^*) > 0$ and $n$ is even.} We additionally have to check the edges of the domain as 
+potential absolute minima.
+
+In our example $L_\text{easy}'(x) = 3x^2 - 3$ and $L_\text{easy}''(x) = 6x$. Candidates for the minimum 
+are found by solving for the roots of $L_\text{easy}'(x) = 3x^2 - 3$. The first derivative $L_\text{easy}'$ is a 
+second-degree polynomial and there is an analytical expression for the roots of 
+second-order polynomials. Namely, for a polynomial of the form $p_2(x) = ax^2 + bx + c$,
+by completing the square, one finds $x_{\pm} = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}$. In our case, we get
 
 \begin{equation}
-    \int_a^b f(x) \, dx \approx \sum_{i = 1}^{N_\text{eval}} f(x_i) \Delta x, \quad \Delta x = \frac{b - a}{N_\text{eval}}, \quad x_i = a + i \, \Delta x
+    x_{\pm} = \frac{\pm \sqrt{4 \cdot 3 \cdot 3}}{6} = \pm 1
 \end{equation}
 
-The approximation of the integral is illustrated in Fig. \ref{fig:integral_approx}, \texttt{Python} code on the example
-is given in Code-Snippet \ref{code:integral_approx}.
+$x_+ = 1$ is a local minimum by $L_\text{easy}''(x_+) = 6 > 0$ and $x_{-}$ a local maximum.
+We then calculate the function values at the local minimum ($L_\text{easy}(x_+) = -4$) and the boundaries of our domain
+($L_\text{easy}(-1) = 0$, $L_\text{easy}(2) = 0$) such by comparison, $x_+$ is the absolute minimum of $L_\text{easy}$ on $[-1, 2]$.
+
+\yellowbox{By the necessary condition $L'(x^*) = 0$ we turned the minimization problem into a root-finding problem.
+In this very simple example the root-finding problem could be solved analytically, as $L_\text{easy}'$ turned out to be
+a second-order polynomial. Generally and typically this is not the case. Even if the first derivative was only (an irreducible) fifth-degree polynomial,
+e.g. for $L_\text{hard}(x)=0.3 x^6-0.9 x^5-0.9 x^4+3.35 x^3+1.85 x^2-3.8 x-2.6$ as in Fig.~\ref{fig:objective_functions},
+there would no longer be a closed form analytic solution to the root finding problem -
+and generally $L'$ will not be a polynomial at all, as illustrated by the contours of the Mariana Trench in Fig.~\ref{fig:mariana_trench}.}
 
 \begin{figure}[!htb]
- \centering
- \includesvg[width=1.0\textwidth]{figures/integral_approx.svg}\hfill
- \caption{Approximation of the integral $\int_a^b \exp{(-x^2)} \, dx$.}
- \label{fig:integral_approx}
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/objective_functions.pdf}
+        \caption{}
+        \label{fig:objective_functions}
+    \end{subfigure}\hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/marianna_trench.png}
+        \caption{}
+        \label{fig:mariana_trench}
+    \end{subfigure}
+    \caption{In panel (a) two polynomial models for ponds are shown. The task is to find the deepest point in each pond.
+    While both profiles look simple, for $L_\text{hard}$ there is no analytical solution to the position of the minimum.
+    In panel (b) contour lines of the sea floor around the Mariana Trench are shown.
+    How would one go about finding the deepest point of the ocean, the Challenger Deep?}
+    \label{fig:pond_and_trench}
 \end{figure}
 
-\begin{codebox}
-    \begin{minted}{python3}
-        import math
-        import numpy as np
+As a demonstration problem in the course, we will try to find the absolute minimum of a
+modified \textit{Himmelblau} function, given by 
 
-        def exp_series(x, n_terms=20):
-            """
-            Approximate exp(x) by a truncated series.
-            """
-            result = 1.0
-            term = 1.0
+\begin{equation}
+    \label{eq:himmelblau}
+    L_{HM}(\vec{\theta}) = (\theta_1^2 + \theta_2 - 11)^2 + (\theta_1 + \theta_2^2 - 7)^2 - \frac{1}{2}\theta_1 \theta_2 + 7.25, \quad \vec{\theta} = \begin{pmatrix}
+        \theta_1 \\
+        \theta_2
+    \end{pmatrix}
+\end{equation}
 
-            for k in range(1, n_terms):
-                term = term * x / k
-                result = result + term
+and plotted in Fig. \ref{fig:himmelblau}.
 
-            return result
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=1.0\textwidth]{figures/modified_himmelblau.png}\hfill
+\caption{Plot of the modified Himmelblau function $L_{HM}$, given in Eq. \ref{eq:himmelblau}.}
+\label{fig:himmelblau}
+\end{figure}
 
-        def integrate(func, a, b, n_points=10_000):
-            """
-            Simple integral approximation, function 
-            evaluated at left interval edges.
-            """
+\subsection{Numerical optimization and course overview}
 
-            dx = (b - a) / n_points
-            x = a + dx * np.arange(n_points)
+We have seen that analytical approaches for finding minima quickly reach their limits. 
+In the following chapters we will explore numerical methods for 
+finding such minima on the computer.
 
-            return np.sum(func(x) * dx)
+Different from a hiker overlooking a valley such optimization methods 
+typically only have local information in terms of evaluations of the objective function and 
+its derivatives. Derivatives give important information on how the function 
+changes with respect to parameter variations. To get to non-linear optimization we therefore
+first need to understand basic aspects of function evaluations on computers as well as 
+fundamentals of numerical derivatives. Further non-linear optimization will often
+require solving root-finding problems and linear systems, such that these topics are also 
+briefly covered.
 
-        # approximate the integral of exp(-x^2)
-        # from a to b
-        func = lambda x: exp_series(-x ** 2)
-        a, b = 0.0, 1.0
-        approx = integrate(func, a, b)
-    \end{minted}
-    \caption{Python code for approximating $\int_a^b \exp{(-x^2)} \, dx$.}
-    \label{code:integral_approx}
-\end{codebox}
-
-\bluebox{\textbf{Question to the reader:} How can we control the accuracy of our approximation to $\int_a^b \exp{(-x^2)} \, dx$?}
-
-However, numerical algorithms and computation 
-are not without caveats. For example, the precision with which
-we can handle real numbers is limited by storage and compute. This
-has very profound implications all through numerics, e.g. bounds derived
-under exact arithmetic might not hold under approximate arithmetic on the
-computer.
-
-Our plan for the course is as follows:
-
-\begin{enumerate}
-    \item we will introduce how numbers are represented digitally and raise awareness for the finite precision of floating point operations
-    \item we will discuss how linear systems can be solved numerically
-    \item we will introduce finite difference approximations to derivatives, discuss truncation 
-    errors, hint at powerful applications of finite differencing to differential 
-    equations and explain interpolation techniques
-    \item we will discuss numerical solutions to non-linear equations and optimization problems
-    \item we will go through methods for numerical integration
-\end{enumerate}
+We will then proceed to unconstrained and constrained optimization.
 
 The methods you will learn in this course can empower you to solve a wide range of problems - and
 we're excited to see what you will use them on :)
+
+As a textbook to deepen one's understanding, we recommend \citetitle{Nocedal2006} \citep{Nocedal2006}.
+
+% On the Ontology of Learning in the Age of AI
 
 \pagebreak

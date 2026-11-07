@@ -19,140 +19,6 @@
 
 \refsection{0}
   \datalist[entry]{nyt/global//global/global/global}
-    \entry{baydin18}{misc}{}{}
-      \name{author}{4}{}{%
-        {{un=0,uniquepart=base,hash=74d5b5b1476ad2d13f3abe6e7598a37e}{%
-           family={Baydin},
-           familyi={B\bibinitperiod},
-           given={Atilim\bibnamedelima Gunes},
-           giveni={A\bibinitperiod\bibinitdelim G\bibinitperiod},
-           givenun=0}}%
-        {{un=0,uniquepart=base,hash=6724042a399c2e67a6f3a2ec5612519e}{%
-           family={Pearlmutter},
-           familyi={P\bibinitperiod},
-           given={Barak\bibnamedelima A.},
-           giveni={B\bibinitperiod\bibinitdelim A\bibinitperiod},
-           givenun=0}}%
-        {{un=0,uniquepart=base,hash=63357a985ed2fb7d96cad546a373fe11}{%
-           family={Radul},
-           familyi={R\bibinitperiod},
-           given={Alexey\bibnamedelima Andreyevich},
-           giveni={A\bibinitperiod\bibinitdelim A\bibinitperiod},
-           givenun=0}}%
-        {{un=0,uniquepart=base,hash=485565bc90eeede382cade10f06f69ec}{%
-           family={Siskind},
-           familyi={S\bibinitperiod},
-           given={Jeffrey\bibnamedelima Mark},
-           giveni={J\bibinitperiod\bibinitdelim M\bibinitperiod},
-           givenun=0}}%
-      }
-      \strng{namehash}{e444b7e1bd409de27db2b1afce3ff492}
-      \strng{fullhash}{31169ae8028444120af473ccfa722828}
-      \strng{fullhashraw}{31169ae8028444120af473ccfa722828}
-      \strng{bibnamehash}{e444b7e1bd409de27db2b1afce3ff492}
-      \strng{authorbibnamehash}{e444b7e1bd409de27db2b1afce3ff492}
-      \strng{authornamehash}{e444b7e1bd409de27db2b1afce3ff492}
-      \strng{authorfullhash}{31169ae8028444120af473ccfa722828}
-      \strng{authorfullhashraw}{31169ae8028444120af473ccfa722828}
-      \field{sortinit}{B}
-      \field{sortinithash}{d7095fff47cda75ca2589920aae98399}
-      \field{extradatescope}{labelyear}
-      \field{labeldatesource}{}
-      \field{labelnamesource}{author}
-      \field{labeltitlesource}{title}
-      \field{eprintclass}{cs.SC}
-      \field{eprinttype}{arXiv}
-      \field{title}{Automatic differentiation in machine learning: a survey}
-      \field{year}{2018}
-      \verb{eprint}
-      \verb 1502.05767
-      \endverb
-      \verb{urlraw}
-      \verb https://arxiv.org/abs/1502.05767
-      \endverb
-      \verb{url}
-      \verb https://arxiv.org/abs/1502.05767
-      \endverb
-    \endentry
-    \entry{blondel22}{misc}{}{}
-      \name{author}{8}{}{%
-        {{un=0,uniquepart=base,hash=d3b6c8582cea4e8b6576137b6a72cadc}{%
-           family={Blondel},
-           familyi={B\bibinitperiod},
-           given={Mathieu},
-           giveni={M\bibinitperiod},
-           givenun=0}}%
-        {{un=0,uniquepart=base,hash=a5a45875c180d5136325798b472b95d8}{%
-           family={Berthet},
-           familyi={B\bibinitperiod},
-           given={Quentin},
-           giveni={Q\bibinitperiod},
-           givenun=0}}%
-        {{un=0,uniquepart=base,hash=a771427291cb72a39e026a68b102335d}{%
-           family={Cuturi},
-           familyi={C\bibinitperiod},
-           given={Marco},
-           giveni={M\bibinitperiod},
-           givenun=0}}%
-        {{un=0,uniquepart=base,hash=29563c986154ca2b45d286b4dd5ef92a}{%
-           family={Frostig},
-           familyi={F\bibinitperiod},
-           given={Roy},
-           giveni={R\bibinitperiod},
-           givenun=0}}%
-        {{un=0,uniquepart=base,hash=4a22828b76006f42d747b699d2ef5167}{%
-           family={Hoyer},
-           familyi={H\bibinitperiod},
-           given={Stephan},
-           giveni={S\bibinitperiod},
-           givenun=0}}%
-        {{un=0,uniquepart=base,hash=f373c1b405034badf1248f26dc0f1f45}{%
-           family={Llinares-López},
-           familyi={L\bibinithyphendelim L\bibinitperiod},
-           given={Felipe},
-           giveni={F\bibinitperiod},
-           givenun=0}}%
-        {{un=0,uniquepart=base,hash=bab4e5caee2d67831e464ce575022b37}{%
-           family={Pedregosa},
-           familyi={P\bibinitperiod},
-           given={Fabian},
-           giveni={F\bibinitperiod},
-           givenun=0}}%
-        {{un=0,uniquepart=base,hash=0df2e0c86d89bfaf4f3726c0bc382d4f}{%
-           family={Vert},
-           familyi={V\bibinitperiod},
-           given={Jean-Philippe},
-           giveni={J\bibinithyphendelim P\bibinitperiod},
-           givenun=0}}%
-      }
-      \strng{namehash}{b64b242b43cd72977ed6b8defdcca401}
-      \strng{fullhash}{a6574c3081cfadae69703ab79a7d74ea}
-      \strng{fullhashraw}{a6574c3081cfadae69703ab79a7d74ea}
-      \strng{bibnamehash}{b64b242b43cd72977ed6b8defdcca401}
-      \strng{authorbibnamehash}{b64b242b43cd72977ed6b8defdcca401}
-      \strng{authornamehash}{b64b242b43cd72977ed6b8defdcca401}
-      \strng{authorfullhash}{a6574c3081cfadae69703ab79a7d74ea}
-      \strng{authorfullhashraw}{a6574c3081cfadae69703ab79a7d74ea}
-      \field{sortinit}{B}
-      \field{sortinithash}{d7095fff47cda75ca2589920aae98399}
-      \field{extradatescope}{labelyear}
-      \field{labeldatesource}{}
-      \field{labelnamesource}{author}
-      \field{labeltitlesource}{title}
-      \field{eprintclass}{cs.LG}
-      \field{eprinttype}{arXiv}
-      \field{title}{Efficient and Modular Implicit Differentiation}
-      \field{year}{2022}
-      \verb{eprint}
-      \verb 2105.15183
-      \endverb
-      \verb{urlraw}
-      \verb https://arxiv.org/abs/2105.15183
-      \endverb
-      \verb{url}
-      \verb https://arxiv.org/abs/2105.15183
-      \endverb
-    \endentry
     \entry{bryant2011computer}{book}{}{}
       \name{author}{2}{}{%
         {{un=0,uniquepart=base,hash=733e32bf9035c50457c549c4ca2d1a72}{%
@@ -278,35 +144,52 @@
       \verb https://epubs.siam.org/doi/abs/10.1137/1.9780898718027
       \endverb
     \endentry
-    \entry{diffrax}{thesis}{}{}
-      \name{author}{1}{}{%
-        {{un=0,uniquepart=base,hash=051731aab4dfad9f49233270e9e83536}{%
-           family={Kidger},
-           familyi={K\bibinitperiod},
-           given={Patrick},
-           giveni={P\bibinitperiod},
+    \entry{Nocedal2006}{book}{}{}
+      \name{author}{2}{}{%
+        {{un=0,uniquepart=base,hash=88a342d927bf795b0d92af8a5613da31}{%
+           family={Nocedal},
+           familyi={N\bibinitperiod},
+           given={Jorge},
+           giveni={J\bibinitperiod},
            givenun=0}}%
+        {{un=1,uniquepart=given,hash=c49efb16d3fa7eef002cc3620d42ab8a}{%
+           family={Wright},
+           familyi={W\bibinitperiod},
+           given={Stephen\bibnamedelima J.},
+           giveni={S\bibinitperiod\bibinitdelim J\bibinitperiod},
+           givenun=1}}%
       }
-      \list{institution}{1}{%
-        {University of Oxford}%
+      \list{publisher}{1}{%
+        {Springer New York}%
       }
-      \strng{namehash}{051731aab4dfad9f49233270e9e83536}
-      \strng{fullhash}{051731aab4dfad9f49233270e9e83536}
-      \strng{fullhashraw}{051731aab4dfad9f49233270e9e83536}
-      \strng{bibnamehash}{051731aab4dfad9f49233270e9e83536}
-      \strng{authorbibnamehash}{051731aab4dfad9f49233270e9e83536}
-      \strng{authornamehash}{051731aab4dfad9f49233270e9e83536}
-      \strng{authorfullhash}{051731aab4dfad9f49233270e9e83536}
-      \strng{authorfullhashraw}{051731aab4dfad9f49233270e9e83536}
-      \field{sortinit}{K}
-      \field{sortinithash}{c02bf6bff1c488450c352b40f5d853ab}
+      \strng{namehash}{5b8fd28f6245ae8b0af119560622fa4f}
+      \strng{fullhash}{5b8fd28f6245ae8b0af119560622fa4f}
+      \strng{fullhashraw}{5b8fd28f6245ae8b0af119560622fa4f}
+      \strng{bibnamehash}{5b8fd28f6245ae8b0af119560622fa4f}
+      \strng{authorbibnamehash}{5b8fd28f6245ae8b0af119560622fa4f}
+      \strng{authornamehash}{5b8fd28f6245ae8b0af119560622fa4f}
+      \strng{authorfullhash}{5b8fd28f6245ae8b0af119560622fa4f}
+      \strng{authorfullhashraw}{5b8fd28f6245ae8b0af119560622fa4f}
+      \field{sortinit}{N}
+      \field{sortinithash}{22369a73d5f88983a108b63f07f37084}
       \field{extradatescope}{labelyear}
       \field{labeldatesource}{}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{title}{{O}n {N}eural {D}ifferential {E}quations}
-      \field{type}{phdthesis}
-      \field{year}{2021}
+      \field{isbn}{9780387400655}
+      \field{issn}{2197-1773}
+      \field{journaltitle}{Springer Series in Operations Research and Financial Engineering}
+      \field{title}{Numerical Optimization}
+      \field{year}{2006}
+      \verb{doi}
+      \verb 10.1007/978-0-387-40065-5
+      \endverb
+      \verb{urlraw}
+      \verb http://dx.doi.org/10.1007/978-0-387-40065-5
+      \endverb
+      \verb{url}
+      \verb http://dx.doi.org/10.1007/978-0-387-40065-5
+      \endverb
     \endentry
     \entry{rackauckas22}{software}{}{}
       \name{author}{29}{}{%
@@ -513,157 +396,44 @@
       \verb https://doi.org/10.5281/zenodo.7347643
       \endverb
     \endentry
-    \entry{GMRES}{article}{}{}
+    \entry{wright99}{article}{}{}
+      \true{moreauthor}
+      \true{morelabelname}
       \name{author}{2}{}{%
-        {{un=0,uniquepart=base,hash=2e9e890ef0ef7a6569e8afb4da0fbf7a}{%
-           family={Saad},
-           familyi={S\bibinitperiod},
-           given={Youcef},
-           giveni={Y\bibinitperiod},
-           givenun=0}}%
-        {{un=0,uniquepart=base,hash=eac3074c8353b52f159e50629f58cfe2}{%
-           family={Schultz},
-           familyi={S\bibinitperiod},
-           given={Martin\bibnamedelima H.},
-           giveni={M\bibinitperiod\bibinitdelim H\bibinitperiod},
-           givenun=0}}%
-      }
-      \strng{namehash}{e503d866277c9f7effb481e6ffb692d6}
-      \strng{fullhash}{e503d866277c9f7effb481e6ffb692d6}
-      \strng{fullhashraw}{e503d866277c9f7effb481e6ffb692d6}
-      \strng{bibnamehash}{e503d866277c9f7effb481e6ffb692d6}
-      \strng{authorbibnamehash}{e503d866277c9f7effb481e6ffb692d6}
-      \strng{authornamehash}{e503d866277c9f7effb481e6ffb692d6}
-      \strng{authorfullhash}{e503d866277c9f7effb481e6ffb692d6}
-      \strng{authorfullhashraw}{e503d866277c9f7effb481e6ffb692d6}
-      \field{sortinit}{S}
-      \field{sortinithash}{b164b07b29984b41daf1e85279fbc5ab}
-      \field{extradatescope}{labelyear}
-      \field{labeldatesource}{}
-      \field{labelnamesource}{author}
-      \field{labeltitlesource}{title}
-      \field{journaltitle}{SIAM Journal on Scientific and Statistical Computing}
-      \field{number}{3}
-      \field{title}{GMRES: A Generalized Minimal Residual Algorithm for Solving Nonsymmetric Linear Systems}
-      \field{volume}{7}
-      \field{year}{1986}
-      \field{pages}{856\bibrangedash 869}
-      \range{pages}{14}
-      \verb{doi}
-      \verb 10.1137/0907058
-      \endverb
-      \verb{eprint}
-      \verb https://doi.org/10.1137/0907058
-      \endverb
-      \verb{urlraw}
-      \verb https://doi.org/10.1137/0907058
-      \endverb
-      \verb{url}
-      \verb https://doi.org/10.1137/0907058
-      \endverb
-    \endentry
-    \entry{sauer25}{book}{}{}
-      \name{author}{1}{}{%
-        {{un=0,uniquepart=base,hash=87455dfda21a2895b218a43122f77121}{%
-           family={Sauer},
-           familyi={S\bibinitperiod},
-           given={Timothy},
-           giveni={T\bibinitperiod},
-           givenun=0}}%
-      }
-      \list{publisher}{1}{%
-        {BoD--Books on Demand}%
-      }
-      \strng{namehash}{87455dfda21a2895b218a43122f77121}
-      \strng{fullhash}{87455dfda21a2895b218a43122f77121}
-      \strng{fullhashraw}{87455dfda21a2895b218a43122f77121}
-      \strng{bibnamehash}{87455dfda21a2895b218a43122f77121}
-      \strng{authorbibnamehash}{87455dfda21a2895b218a43122f77121}
-      \strng{authornamehash}{87455dfda21a2895b218a43122f77121}
-      \strng{authorfullhash}{87455dfda21a2895b218a43122f77121}
-      \strng{authorfullhashraw}{87455dfda21a2895b218a43122f77121}
-      \field{sortinit}{S}
-      \field{sortinithash}{b164b07b29984b41daf1e85279fbc5ab}
-      \field{extradatescope}{labelyear}
-      \field{labeldatesource}{}
-      \field{labelnamesource}{author}
-      \field{labeltitlesource}{title}
-      \field{title}{Numerical analysis}
-      \field{year}{2025}
-    \endentry
-    \entry{strassen69}{article}{}{}
-      \name{author}{1}{}{%
-        {{un=0,uniquepart=base,hash=7bca1a3f59886cbcc73817b5146b30c2}{%
-           family={Strassen},
-           familyi={S\bibinitperiod},
-           given={Volker},
-           giveni={V\bibinitperiod},
-           givenun=0}}%
-      }
-      \list{publisher}{1}{%
-        {Springer}%
-      }
-      \strng{namehash}{7bca1a3f59886cbcc73817b5146b30c2}
-      \strng{fullhash}{7bca1a3f59886cbcc73817b5146b30c2}
-      \strng{fullhashraw}{7bca1a3f59886cbcc73817b5146b30c2}
-      \strng{bibnamehash}{7bca1a3f59886cbcc73817b5146b30c2}
-      \strng{authorbibnamehash}{7bca1a3f59886cbcc73817b5146b30c2}
-      \strng{authornamehash}{7bca1a3f59886cbcc73817b5146b30c2}
-      \strng{authorfullhash}{7bca1a3f59886cbcc73817b5146b30c2}
-      \strng{authorfullhashraw}{7bca1a3f59886cbcc73817b5146b30c2}
-      \field{sortinit}{S}
-      \field{sortinithash}{b164b07b29984b41daf1e85279fbc5ab}
-      \field{extradatescope}{labelyear}
-      \field{labeldatesource}{}
-      \field{labelnamesource}{author}
-      \field{labeltitlesource}{title}
-      \field{journaltitle}{Numerische mathematik}
-      \field{number}{4}
-      \field{title}{Gaussian elimination is not optimal}
-      \field{volume}{13}
-      \field{year}{1969}
-      \field{pages}{354\bibrangedash 356}
-      \range{pages}{3}
-    \endentry
-    \entry{stumm10}{article}{}{}
-      \name{author}{2}{}{%
-        {{un=0,uniquepart=base,hash=b7a3bae10f7e4d6913c32a688aa35642}{%
-           family={Stumm},
-           familyi={S\bibinitperiod},
-           given={Philipp},
-           giveni={P\bibinitperiod},
-           givenun=0}}%
-        {{un=0,uniquepart=base,hash=68a9142e72a38a6200c3beb53fe90f40}{%
-           family={Walther},
+        {{un=1,uniquepart=given,hash=7763509f7c4b10ac0b0770c30259cb1d}{%
+           family={Wright},
            familyi={W\bibinitperiod},
-           given={Andrea},
-           giveni={A\bibinitperiod},
+           given={Stephen},
+           giveni={S\bibinitperiod},
+           givenun=1}}%
+        {{un=0,uniquepart=base,hash=88a342d927bf795b0d92af8a5613da31}{%
+           family={Nocedal},
+           familyi={N\bibinitperiod},
+           given={Jorge},
+           giveni={J\bibinitperiod},
            givenun=0}}%
       }
-      \list{publisher}{1}{%
-        {SIAM}%
-      }
-      \strng{namehash}{564103601b4b8b2f329db6983d16777e}
-      \strng{fullhash}{564103601b4b8b2f329db6983d16777e}
-      \strng{fullhashraw}{564103601b4b8b2f329db6983d16777e}
-      \strng{bibnamehash}{564103601b4b8b2f329db6983d16777e}
-      \strng{authorbibnamehash}{564103601b4b8b2f329db6983d16777e}
-      \strng{authornamehash}{564103601b4b8b2f329db6983d16777e}
-      \strng{authorfullhash}{564103601b4b8b2f329db6983d16777e}
-      \strng{authorfullhashraw}{564103601b4b8b2f329db6983d16777e}
-      \field{sortinit}{S}
-      \field{sortinithash}{b164b07b29984b41daf1e85279fbc5ab}
+      \strng{namehash}{e3d1aa0ac6bd5eadca5874e2a121f229}
+      \strng{fullhash}{e3d1aa0ac6bd5eadca5874e2a121f229}
+      \strng{fullhashraw}{e3d1aa0ac6bd5eadca5874e2a121f229}
+      \strng{bibnamehash}{e3d1aa0ac6bd5eadca5874e2a121f229}
+      \strng{authorbibnamehash}{e3d1aa0ac6bd5eadca5874e2a121f229}
+      \strng{authornamehash}{e3d1aa0ac6bd5eadca5874e2a121f229}
+      \strng{authorfullhash}{e3d1aa0ac6bd5eadca5874e2a121f229}
+      \strng{authorfullhashraw}{e3d1aa0ac6bd5eadca5874e2a121f229}
+      \field{sortinit}{W}
+      \field{sortinithash}{4315d78024d0cea9b57a0c6f0e35ed0d}
       \field{extradatescope}{labelyear}
       \field{labeldatesource}{}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{journaltitle}{SIAM Journal on Scientific Computing}
-      \field{number}{2}
-      \field{title}{New algorithms for optimal online checkpointing}
-      \field{volume}{32}
-      \field{year}{2010}
-      \field{pages}{836\bibrangedash 854}
-      \range{pages}{19}
+      \field{journaltitle}{Springer Science}
+      \field{number}{67-68}
+      \field{title}{Numerical optimization}
+      \field{volume}{35}
+      \field{year}{1999}
+      \field{pages}{7}
+      \range{pages}{1}
     \endentry
   \enddatalist
 \endrefsection

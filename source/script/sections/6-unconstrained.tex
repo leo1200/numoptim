@@ -1,178 +1,7 @@
-\section{Root finding and optimization}
+\section{Unconstrained optimization}
 \thispagestyle{plain}
 
-We have already talked about linear problems in Sec. \ref{sec:linear}. However,
-many problems we face in practice are non-linear. For instance, how do we even
-calculate an arbitrary square-root $\sqrt{a}, a>0$? Or how do we fit 
-a non-linear model, e.g. 
-$f_\vec{\theta}(t) = \theta_0 + \theta_1 \exp{(-\theta_2 t)}, \vec{\theta} = (\theta_0, \theta_1, \theta_2)^T$, to data?
-
-Such non-linear problems broadly fall into two categories:
-
-\begin{itemize}
-    \item root finding: for a function $\vec{g}: \mathbb{R}^n \rightarrow \mathbb{R}^n$ find $\vec{x}^\star \in \mathbb{R}^n$ with $\vec{g}(\vec{x}^\star) = \vec{0}$. A function might generally have
-    no or multiple roots. Calculating a square root $\sqrt{a}, a>0$, for instance, is equivalent to finding the positive root of
-    $g(x) = x^2 - a$.
-    \item optimization: for a function $L: \mathbb{R}^p \rightarrow \mathbb{R}$ we want to find $\vec{\theta}^* = \argmin_{\vec{\theta}} L(\vec{\theta})$.
-    A typical example is a non-linear fit. Given the data $(t_i, y_i), i=1,...,N$ we want
-    to find parameters $\vec{\theta}$ which minimize the residual sum
-    \begin{equation}
-        \vec{\theta}^* = \argmin_{\vec{\theta}} L(\vec{\theta}), \quad L(\vec{\theta}) = \sum_{i=1}^{N} |y_i - f_\vec{\theta}(t_i)|^2
-    \end{equation}
-    We want to find a global minimum based on local knowledge of $L$.
-\end{itemize}
-
-This section requires knowledge in multivariable calculus, for instance the notion of gradients, Jacobians and
-Hessians. An introduction to gradients is given in Sec. \ref{app:gradients}.
-
-\subsection{Root finding}
-
-\subsubsection{Bisection method}
-
-Let us start with the univariate case, $g: \mathbb{R} \to \mathbb{R}$. 
-
-\bluebox{\textbf{Aim:} Find $x^\star$ with $g(x^\star) = 0$.}
-
-\greenbox{\textbf{Insight:} Consider we know
-some $a,b$ ($a<b$) where $g$ has opposite sign, so $g(a)g(b)<0$. Assuming $g$ is continuous,
-there must exist a root $x^\star \in (a,b)$.}
-
-Start with some $a_0,b_0 \in \mathbb{R}$ with $g(a_0)g(b_0)<0$.
-
-\begin{enumerate}
-    \item Divide the interval $[a_i,b_i]$ by half into $[a_i,c_i]$ and $[c_i,b_i]$ where $c_i = \frac{a_i+b_i}{2}$.
-    \item If $g(c_i) = 0$ we have found a root and terminate. Otherwise,
-    \begin{itemize}
-        \item if $g(a_i)g(c_i)<0$ then $x^\star \in (a_i,c_i)$, set $a_{i+1} = a_{i}, b_{i+1} = c_i$
-        \item if $g(c_i)g(b_i)<0$ then $x^\star \in (c_i,b_i)$, set $a_{i+1} = c_{i}, b_{i+1} = b_i$
-    \end{itemize}
-    then $i \to i + 1$.
-\end{enumerate}
-
-We will typically want to terminate before we find the exact root. There are multiple options for termination.
-We know for instance that $|x^\star - c_i| \leq |b - c_i|$ (there is no point in $[a,b]$ further from $c$ than $b$ (or $a$))
-and can terminate when $|b - c| \leq \epsilon_\text{tol}$ with a given absolute tolerance $\epsilon_\text{tol}$.
-
-\greybox{\textbf{Task to the reader:} Find an upper bound for $|x^\star - c_n|$ after $n$ iteration steps.}
-
-\redbox{\textbf{Problem:} The bisection method does not generalize the higher-dimensional case $g: \mathbb{R}^n \to \mathbb{R}^n, n > 1$.}
-
-\subsubsection{Newton's iterative method for root finding}
-
-Let us think about a different approach, again starting with the
-univariate case $g: \mathbb{R} \to \mathbb{R}$. Our aim is still
-to approximate a root $x^\star$ ($g(x^\star) = 0$).
-
-We want to find a sequence $x_k$ which quickly
-and reliably converges to the root $x^\star$.
-
-To construct this sequence, we linearly approximate $g$ around
-$x_k$
-
-\begin{equation}
-    g\left(x_{k+1}\right) \approx g\left(x_k\right)+\left(x_{k+1}-x_k\right) g'(x_k) =0
-\end{equation}
-
-and solve for the root
-
-\begin{equation}
-    x_{k+1}=x_k-\frac{g\left(x_k\right)}{g'(x_k)}
-\end{equation}
-
-This is illustrated in Fig. \ref{fig:newton_raphson}.
-
-\begin{figure}[!htb]
-    \centering
-    \includesvg[width=0.7\textwidth]{figures/newton.svg}
-    \caption{Illustration of the Newton-Raphson method.}
-    \label{fig:newton_raphson}
-\end{figure}
-
-\bluebox{If $g$ is continuously differentiable in a neighborhood
-around a root $x^\star$ with nonzero derivative at $x^\star$, 
-then there exists a neighborhood around $x^\star$ where Newton's 
-iteration converges to $x^\star$ for all starting values.}
-
-\subsubsubsection{Quadratic convergence of Newton's method}
-
-Consider $x_k$ is an approximation to $x^\star$ with error
-
-\begin{equation}
-    \epsilon_k = x^\star - x_k
-\end{equation}
-
-We would like to relate $\epsilon_{k+1}$ to $\epsilon_k$ to characterize
-the error convergence. 
-
-\begin{equation}
-    \epsilon_{k+1} = x^\star - x_{k+1} = x^\star - x_k + \frac{g\left(x_k\right)}{g'(x_k)} = \epsilon_k + \frac{g\left(x_k\right)}{g'(x_k)}
-\end{equation}
-
-Now we use the Taylor expansion of $g$ (assume $g$ has a continuous second derivative) from $x_k$ to $x^\star$
-
-\begin{equation}
-    0 = g(x^\star) = g(x_k + \epsilon_k) = g(x_k) + \epsilon_k g'(x_k) + \frac{1}{2} \epsilon_k^2 g''(\xi_k), \quad \xi_k \in (x_k,x^\star)
-\end{equation}
-
-so
-
-\begin{equation}
-    g(x_k) = -\epsilon_k g'(x_k) - \frac{1}{2} \epsilon_k^2 g''(\xi_k)
-\end{equation}
-
-to obtain
-
-\begin{equation}
-    \begin{aligned}
-         \epsilon_{k+1} &= \epsilon_k + \frac{g\left(x_k\right)}{g'(x_k)} \\
-                        &= \epsilon_k + \frac{-\epsilon_k g'(x_k) - \frac{1}{2} \epsilon_k^2 g''(\xi_k)}{g'(x_k)} \\
-                        &= -\frac{g''(\xi_k)}{2 g'(x_k)} \epsilon_k^2
-    \end{aligned}
-\end{equation}
-
-so for the absolute error
-
-\begin{equation}
-    \boxed{|\epsilon_{k+1}| = \frac{|g''(\xi_k)|}{2 |g'(x_k)|} \epsilon_k^2, \quad \xi_k \in (x_k,x^\star)}
-\end{equation}
-
-Given that for all points $x$ closer to $x^\star$ than our original
-guess $x_0$ ($x \in I = [x_0 - |\epsilon_0|, x_0 + |\epsilon_0|]$), $\frac{|g''(\xi_k)|}{2 |g'(x_k)|}$ 
-is bound ($x \in I: f'(x) \neq 0$), we define 
-
-\begin{equation}
-    M := \frac{1}{2} \left(\sup_{x \in I} |g''(x)|\right)  \left(\sup_{x \in I} \frac{1}{|g'(x)|}\right), \quad \rho := M |\epsilon_0|
-\end{equation}
-
-to obtain an upper bound in 
-
-\begin{equation}
-    |\epsilon_{k+1}| \leq M \epsilon_k^2 \quad \rightarrow \quad M |\epsilon_1| \leq M^2 \epsilon_0^2 = \rho^2, M |\epsilon_2| \leq M^2 \epsilon_1^2 \leq \rho^4,..., M |\epsilon_k| \leq \rho^{2^k}
-\end{equation}
-
-which quadratically converges to zero given that 
-
-\begin{equation}
-    \rho = M |\epsilon_0| < 1
-\end{equation}
-
-\subsubsubsection{Multivariate Newton iteration}
-
-\greenbox{Different from the bisection method, Newton's iterative method is straightforward to generalize to the multivariate case.}
-
-In the multivariate case, $g: \mathbb{R}^n \rightarrow \mathbb{R}^n$, we have
-
-\begin{equation}
-    \vec{x}_{k+1}=\vec{x}_k-\mat{J}_{\vec{g}}^{-1}\left(\vec{x}_k\right) \vec{g}\left(\vec{x}_k\right), \quad \mat{J}_\vec{g}=\left(\begin{array}{ccc}
-    - & \vec{\nabla}_{\vec{x}} g_1 & - \\
-    \vdots & \vdots & \vdots \\
-    - & \vec{\nabla}_{\vec{x}} g_n & -
-    \end{array}\right)
-\end{equation}
-
-where $\mat{J}_\vec{g} \in \mathbb{R}^{n \times n}$ is the Jacobian of $\vec{g}$.
-
-\subsection{Optimization}
+% TODO: discuss fundamentals of line search vs trust region here too
 
 In optimization, for a function $L: \mathbb{R}^p \rightarrow \mathbb{R}$ we want 
 to find $\vec{\theta}^* = \argmin_{\vec{\theta}} L(\vec{\theta})$.
@@ -246,7 +75,7 @@ of $L$.}
 
 This is the mathematical foundation of optimization schemes searching for stationary points.
 
-\subsubsection{Iterative algorithms for optimization}
+\subsection{Iterative algorithms for optimization}
 
 We consider iterative schemes designed to find local minima.
 
@@ -273,7 +102,7 @@ Any direction with
 
 will reduce $L$ to first order!
 
-\subsubsection{Gradient Descent}
+\subsection{Gradient Descent}
 
 \greybox{\textbf{The gradient $\vec{\nabla} L$ points in the direction of maximum ascent. Therefore the most
 natural choice for the search direction $\vec{p}_k$ is the negative gradient, $\vec{p}_k = -\vec{\nabla} L(\vec{\theta}_k)$.}}
@@ -302,7 +131,7 @@ of gradient descent.
 \end{itemize}
 }
 
-\subsubsubsection{Improvements to standard gradient descent}
+\subsubsection{Improvements to standard gradient descent}
 \begin{itemize}
     \item to combat local minima, we can start from multiple initial conditions and take the best final result
     \item we prefer an approximate global optimum over an exact local one $\rightarrow$ use stochasticity, 
@@ -311,7 +140,7 @@ of gradient descent.
     \item adaptive learning rate $\gamma$ (reduce for steep gradients) (e.g. AdaGrad, RMSProp, Adam)
 \end{itemize}
 
-\subsubsection{Newton's method in optimization}
+\subsection{Newton's method in optimization}
 
 We will motivate Newton's method in optimization in two ways.
 
@@ -368,7 +197,7 @@ where $\mat{B}_k \in \mathbb{R}^{p \times p}$ is a symmetric positive definite m
 as the inverse of a positive definite matrix is also positive definite.
 }
 
-\subsubsubsection{Advantages of Newton optimization}
+\subsubsection{Advantages of Newton optimization}
 \begin{itemize}
     \item In the convex / concave setting the usage of curvature information
     by Newton iteration leads to faster convergence than gradient descent, as
@@ -388,16 +217,16 @@ as the inverse of a positive definite matrix is also positive definite.
     \label{fig:newton_vs_gd}
 \end{figure}
 
-\subsubsubsection{Disadvantages of Newton optimization}
+\subsubsection{Disadvantages of Newton optimization}
 \begin{itemize}
     \item strictly only applies to convex / concave functions
     \item it searches critical points, not minima
     \item the inversion and calculation of the Hessian can be too costly $\rightarrow$ consider quasi-Newton methods like the Broyden–Fletcher–Goldfarb–Shanno algorithm
 \end{itemize}
 
-\subsubsection{Nonlinear least-squares optimization: Gauss-Newton}
+\subsection{Gauss-Newton for nonlinear least-squares optimization}
 
-\subsubsubsection{Problem setting of least-squares optimization}
+\subsubsection{Problem setting of least-squares optimization}
 
 Consider $L: \mathbb{R}^p \to \mathbb{R}$ has the special form
 
@@ -419,7 +248,7 @@ But what is $f_\vec{\theta}$ is nonlinear in $\vec{\theta}$, for instance
     f_\vec{\theta}(t) = \theta_0 + \theta_1 \exp{\left(-\theta_2 t\right)}
 \end{equation}
 
-\subsubsubsection{Special structure of the gradient and Hessian in least-squares optimization}
+\subsubsection{Special structure of the gradient and Hessian in least-squares optimization}
 
 Given the Jacobian
 
@@ -475,7 +304,7 @@ can often be neglected compared to the first term}. This can be done when
 \end{itemize}
 }
 
-\subsubsubsection{Gauss-Newton optimization}
+\subsubsection{Gauss-Newton optimization}
 
 Plugging in our result for the gradient
 
@@ -507,7 +336,7 @@ positive definite.}
 \yellowbox{Of course $\mat{J}_\vec{r}(\vec{\theta}_k)^T \mat{J}_\vec{r}(\vec{\theta}_k)$ must be non-singular for
 Gauss-Newton.}
 
-\subsubsubsection{Levenberg-Marquardt optimization}
+\subsubsection{Levenberg-Marquardt optimization}
 
 In the Levenberg-Marquadt method
 
@@ -518,7 +347,7 @@ In the Levenberg-Marquadt method
 the $\alpha(\vec{\theta}_k) \mat{1}$ term ensures that $ \mat{J}_\vec{r}(\vec{\theta}_k)^T \mat{J}_\vec{r}(\vec{\theta}_k) + \alpha(\vec{\theta}_k) \mat{1}$
 is positive definite (thus invertible) and the iterative updates are well-defined.
 
-\subsubsubsection{Trust-region view}
+\subsubsection{Trust-region view}
 
 Given our objective
 

@@ -1,0 +1,160 @@
+\section{Root finding}
+\thispagestyle{plain}
+
+In root-finding, for a function $\vec{g}: \mathbb{R}^n \rightarrow \mathbb{R}^n$ we want to 
+find $\vec{x}^\star \in \mathbb{R}^n$ with $\vec{g}(\vec{x}^\star) = \vec{0}$. A function might generally have 
+no or multiple roots. Calculating a square root $\sqrt{a}, a>0$, for instance, is equivalent to finding the 
+positive root of$g(x) = x^2 - a$.
+
+Optimization and root-finding are closely related non-linear problems. For example for finding
+critical points where the gradient of the objective is zero, we need a root finding method.
+
+This section requires knowledge in multivariable calculus, for instance the notion of gradients, Jacobians and
+Hessians. An introduction to gradients is given in Sec. \ref{app:gradients}.
+
+\subsection{Bisection method}
+
+Let us start with the univariate case, $g: \mathbb{R} \to \mathbb{R}$. 
+
+\bluebox{\textbf{Aim:} Find $x^\star$ with $g(x^\star) = 0$.}
+
+\greenbox{\textbf{Insight:} Consider we know
+some $a,b$ ($a<b$) where $g$ has opposite sign, so $g(a)g(b)<0$. Assuming $g$ is continuous,
+there must exist a root $x^\star \in (a,b)$.}
+
+Start with some $a_0,b_0 \in \mathbb{R}$ with $g(a_0)g(b_0)<0$.
+
+\begin{enumerate}
+    \item Divide the interval $[a_i,b_i]$ by half into $[a_i,c_i]$ and $[c_i,b_i]$ where $c_i = \frac{a_i+b_i}{2}$.
+    \item If $g(c_i) = 0$ we have found a root and terminate. Otherwise,
+    \begin{itemize}
+        \item if $g(a_i)g(c_i)<0$ then $x^\star \in (a_i,c_i)$, set $a_{i+1} = a_{i}, b_{i+1} = c_i$
+        \item if $g(c_i)g(b_i)<0$ then $x^\star \in (c_i,b_i)$, set $a_{i+1} = c_{i}, b_{i+1} = b_i$
+    \end{itemize}
+    then $i \to i + 1$.
+\end{enumerate}
+
+We will typically want to terminate before we find the exact root. There are multiple options for termination.
+We know for instance that $|x^\star - c_i| \leq |b - c_i|$ (there is no point in $[a,b]$ further from $c$ than $b$ (or $a$))
+and can terminate when $|b - c| \leq \epsilon_\text{tol}$ with a given absolute tolerance $\epsilon_\text{tol}$.
+
+\greybox{\textbf{Task to the reader:} Find an upper bound for $|x^\star - c_n|$ after $n$ iteration steps.}
+
+\redbox{\textbf{Problem:} The bisection method does not generalize the higher-dimensional case $g: \mathbb{R}^n \to \mathbb{R}^n, n > 1$.}
+
+\subsection{Newton's iterative method for root finding}
+
+Let us think about a different approach, again starting with the
+univariate case $g: \mathbb{R} \to \mathbb{R}$. Our aim is still
+to approximate a root $x^\star$ ($g(x^\star) = 0$).
+
+We want to find a sequence $x_k$ which quickly
+and reliably converges to the root $x^\star$.
+
+To construct this sequence, we linearly approximate $g$ around
+$x_k$
+
+\begin{equation}
+    g\left(x_{k+1}\right) \approx g\left(x_k\right)+\left(x_{k+1}-x_k\right) g'(x_k) =0
+\end{equation}
+
+and solve for the root
+
+\begin{equation}
+    x_{k+1}=x_k-\frac{g\left(x_k\right)}{g'(x_k)}
+\end{equation}
+
+This is illustrated in Fig. \ref{fig:newton_raphson}.
+
+\begin{figure}[!htb]
+    \centering
+    \includesvg[width=0.7\textwidth]{figures/newton.svg}
+    \caption{Illustration of the Newton-Raphson method.}
+    \label{fig:newton_raphson}
+\end{figure}
+
+\bluebox{If $g$ is continuously differentiable in a neighborhood
+around a root $x^\star$ with nonzero derivative at $x^\star$, 
+then there exists a neighborhood around $x^\star$ where Newton's 
+iteration converges to $x^\star$ for all starting values.}
+
+\subsubsection{Quadratic convergence of Newton's method}
+
+Consider $x_k$ is an approximation to $x^\star$ with error
+
+\begin{equation}
+    \epsilon_k = x^\star - x_k
+\end{equation}
+
+We would like to relate $\epsilon_{k+1}$ to $\epsilon_k$ to characterize
+the error convergence. 
+
+\begin{equation}
+    \epsilon_{k+1} = x^\star - x_{k+1} = x^\star - x_k + \frac{g\left(x_k\right)}{g'(x_k)} = \epsilon_k + \frac{g\left(x_k\right)}{g'(x_k)}
+\end{equation}
+
+Now we use the Taylor expansion of $g$ (assume $g$ has a continuous second derivative) from $x_k$ to $x^\star$
+
+\begin{equation}
+    0 = g(x^\star) = g(x_k + \epsilon_k) = g(x_k) + \epsilon_k g'(x_k) + \frac{1}{2} \epsilon_k^2 g''(\xi_k), \quad \xi_k \in (x_k,x^\star)
+\end{equation}
+
+so
+
+\begin{equation}
+    g(x_k) = -\epsilon_k g'(x_k) - \frac{1}{2} \epsilon_k^2 g''(\xi_k)
+\end{equation}
+
+to obtain
+
+\begin{equation}
+    \begin{aligned}
+         \epsilon_{k+1} &= \epsilon_k + \frac{g\left(x_k\right)}{g'(x_k)} \\
+                        &= \epsilon_k + \frac{-\epsilon_k g'(x_k) - \frac{1}{2} \epsilon_k^2 g''(\xi_k)}{g'(x_k)} \\
+                        &= -\frac{g''(\xi_k)}{2 g'(x_k)} \epsilon_k^2
+    \end{aligned}
+\end{equation}
+
+so for the absolute error
+
+\begin{equation}
+    \boxed{|\epsilon_{k+1}| = \frac{|g''(\xi_k)|}{2 |g'(x_k)|} \epsilon_k^2, \quad \xi_k \in (x_k,x^\star)}
+\end{equation}
+
+Given that for all points $x$ closer to $x^\star$ than our original
+guess $x_0$ ($x \in I = [x_0 - |\epsilon_0|, x_0 + |\epsilon_0|]$), $\frac{|g''(\xi_k)|}{2 |g'(x_k)|}$ 
+is bound ($x \in I: f'(x) \neq 0$), we define 
+
+\begin{equation}
+    M := \frac{1}{2} \left(\sup_{x \in I} |g''(x)|\right)  \left(\sup_{x \in I} \frac{1}{|g'(x)|}\right), \quad \rho := M |\epsilon_0|
+\end{equation}
+
+to obtain an upper bound in 
+
+\begin{equation}
+    |\epsilon_{k+1}| \leq M \epsilon_k^2 \quad \rightarrow \quad M |\epsilon_1| \leq M^2 \epsilon_0^2 = \rho^2, M |\epsilon_2| \leq M^2 \epsilon_1^2 \leq \rho^4,..., M |\epsilon_k| \leq \rho^{2^k}
+\end{equation}
+
+which quadratically converges to zero given that 
+
+\begin{equation}
+    \rho = M |\epsilon_0| < 1
+\end{equation}
+
+\subsubsection{Multivariate Newton iteration}
+
+\greenbox{Different from the bisection method, Newton's iterative method is straightforward to generalize to the multivariate case.}
+
+In the multivariate case, $g: \mathbb{R}^n \rightarrow \mathbb{R}^n$, we have
+
+\begin{equation}
+    \vec{x}_{k+1}=\vec{x}_k-\mat{J}_{\vec{g}}^{-1}\left(\vec{x}_k\right) \vec{g}\left(\vec{x}_k\right), \quad \mat{J}_\vec{g}=\left(\begin{array}{ccc}
+    - & \vec{\nabla}_{\vec{x}} g_1 & - \\
+    \vdots & \vdots & \vdots \\
+    - & \vec{\nabla}_{\vec{x}} g_n & -
+    \end{array}\right)
+\end{equation}
+
+where $\mat{J}_\vec{g} \in \mathbb{R}^{n \times n}$ is the Jacobian of $\vec{g}$.
+
+\pagebreak

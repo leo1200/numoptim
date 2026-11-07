@@ -1,0 +1,341 @@
+\section{Solving Linear Systems}
+\label{sec:linear}
+\thispagestyle{plain}
+
+Solving linear systems $\mat{A}\vec{x} = \vec{b}$ (invertible $\mat{A} \in \mathbb{R}^{n \times n}, \vec{x} \in \mathbb{R}^{n}, \vec{b} \in \mathbb{R}^{n}$) 
+is important throughout scientific computing and at the core of many numerical algorithms, including optimization methods.
+
+Numerical methods for solving linear systems include
+
+\begin{itemize}
+    \item \textbf{Direct solvers: Gaussian elimination / factorization methods}: The linear system is transformed into a 
+    triangular form which can be trivially solved. Reaching the triangular form has a cost of $\mathcal{O}(n^3)$
+    operations which can be prohibitive for large matrices.
+    \item \textbf{Iterative methods}: An iterative procedure is designed which converges to the solution
+    of the linear system (a dynamical system with $\vec{x}$ as the steady state).
+    \begin{itemize}
+        \item Classical iterative schemes include Jacobi and Gauss-Seidel iteration. 
+        \item An important class of iterative methods are Krylov subspace methods (like \textit{GMRES}) which do not require $\mat{A}$ to be 
+        materialized, only matrix vector products $\mat{A}\vec{v}$ are necessary. This is for instance very helpful 
+        when $\mat{A}$ is a prohibitively large Jacobian.
+    \end{itemize}
+    For large, especially for sparse, matrices, iterative methods typically outperform direct solvers.
+\end{itemize}
+
+We will only cover Gaussian elimination here, some iterative methods are described in Sec. \ref{app:iterative_methods}.
+
+Interestingly, in some cases it can also make sense to view solving a linear system as an optimization problem. 
+Namely, for $\mat{A} \in \mathbb{R}^{N \times N}$ symmetric ($\mat{A}^T = \mat{A}$) and positive definite, so $\vec{x}^T \mat{A} \vec{x} > 0 \forall \vec{x}\in \mathbb{K}^N \setminus \{\vec{0}\}$ (only positive eigenvalues),
+\begin{equation}
+    \mat{A}\vec{x} = \vec{b} \leftrightarrow \text{quadratic form } f(x) := \frac{1}{2} \vec{x}^T \mat{A} \vec{x} - \vec{x}^T \vec{b} \, \text{is minimal.}
+\end{equation}
+
+\subsection{Why don't we typically explicitly invert matrices?}
+One can efficiently invert matrices numerically. Indeed, matrix multiplication and 
+inversion are equivalently hard problems in terms of asymptotic runtime \citep[Sec. 28.2]{cormen}, 
+such that the scaling of Strassen's algorithm, $\mathcal{O}(N^{\log_2 7})$ \citep[Sec. 4.2]{cormen}, applies.
+
+However, while $\mat{A} \in \mathbb{R}^{N\times N}$ 
+might often be sparse (e.g. a sparse Jacobian), $\mat{A}^{-1}$ is 
+dense in general and our storage might not be able to handle $N^2$ 
+terms of a dense inverse. \enquote{Note that some may say that this is done 
+for numerical stability reasons: that is incorrect. In fact, 
+under reasonable assumptions for how the inverse is computed,
+it will be as numerically stable as other 
+techniques we will mention.} \citep[Ch. 6]{rackauckas22}.
+
+\subsection{Example application of solving linear systems - linear regression}
+\label{sec:linear_regression}
+
+Given $N$ measurements of $p$ different \textit{features} $x_{i1},...,x_{ip}$ (these might for
+instance be concentrations of different drugs administered to a patient) and outputs $y_i^{\text{data}}$ 
+(for instance the concentration of pathogens one day after drug administration), we want
+to find parameters $\beta_0,...,\beta_p$ in the linear relation
+
+\begin{equation}
+    y_i^{\text{predicted}} = \beta_0 + \sum_{k=1}^{p} \beta_k x_{ik}
+\end{equation}
+
+such that $\sum_{i=1}^{N} ||y_i^{\text{predicted}} - y_i^{\text{data}}||^2$ is minimized.
+
+In matrix notation with
+
+\begin{equation}
+ \begin{gathered}
+    \vec{y}=\left(\begin{array}{c}
+        y_1 \\
+        \vdots \\
+        y_i \\
+        \vdots \\
+        y_N
+        \end{array}\right), \quad \mat{X}=\left[\begin{array}{cccc}
+        1 & x_{11} & \cdots & x_{1 p} \\
+        \vdots & \vdots & \ddots & \vdots \\
+        1 & x_{N 1} & \cdots & x_{N p}
+    \end{array}\right] \in \mathbb{R}^{N \times p} \\
+    \mat{X} \text{ with 1 column to allow for constant offset } \beta_0
+ \end{gathered}
+\end{equation}
+
+we can write our model as
+
+\begin{equation}
+    \vec{y}^{\text{predicted}} = \mat{X} \vec{\beta}
+\end{equation}
+
+We can therefore estimate the \textit{optimal} parameters with
+
+\begin{equation}
+    \hat{\vec{\beta}} = \argmin_{\vec{\beta}}{||\vec{y}^{\text{data}} - \mat{X} \vec{\beta}||_2^2}
+\end{equation}
+
+so
+
+\begin{equation}
+    \partial_{\vec{\beta}} ||\vec{y}^{\text{data}} - \mat{X} \vec{\beta}||_2^2 = -2 \mat{X}^T(\vec{y}^{\text{data}}-\mat{X} \vec{\beta}) \underbracket{=}_{!} 0
+\end{equation}
+
+and written as a linear system
+
+\begin{equation}
+   \mat{X}^T \mat{X} \vec{\beta} = \mat{X}^T \vec{y}^{\text{data}}
+\end{equation}
+
+\subsection{Gaussian elimination}
+
+\subsubsection{Introduction on an example}
+
+Let us start with a simple linear system
+
+\begin{equation}
+    \begin{aligned}
+        x_1 + x_2 = 1 \\
+        x_1 - 2x_2 = 4
+    \end{aligned}
+\end{equation}
+
+We can eliminate $x_1$ from the second equation by subtracting the first
+equation, such that we obtain
+
+\begin{equation}
+    \begin{aligned}
+        x_1 + x_2 = 1 \\
+        - 3x_2 = 3
+    \end{aligned}
+\end{equation}
+
+which we can then solve bottom-up to $x_2 = -1$ and $x_1 = 2$. We can apply the
+same procedure to larger systems, like
+
+\begin{equation}
+    \begin{pNiceArray}{cccc|c}[margin]
+        1 & 1 & 1 & 1 & 1 \\
+        1 & 2 & 3 & 4 & 2 \\
+        1 & 4 & 9 & 16 & 3 \\
+        1 & 8 & 27 & 64 & 4
+    \end{pNiceArray}
+\end{equation}
+
+where we wrote $\mat{A}\vec{x} = \vec{b}$ in the form $(\mat{A}|\vec{b})$.
+
+We start by eliminating the elements in the first column below the diagonal
+
+\begin{equation}
+    \begin{aligned}
+        \begin{pNiceArray}{cccc|c}[margin]
+        1 & 1 & 1 & 1 & 1 \\
+        1 & 2 & 3 & 4 & 2 \\
+        1 & 4 & 9 & 16 & 3 \\
+        1 & 8 & 27 & 64 & 4 
+        \CodeAfter \rowOp{1}{2}{$\times (-1)$}
+        \end{pNiceArray}
+        \hspace{1.8cm}
+        \rightarrow
+        \hspace{0.2cm}
+        \begin{pNiceArray}{cccc|c}[margin]
+        1 & 1 & 1 & 1 & 1 \\
+        0 & 1 & 2 & 3 & 1 \\
+        1 & 4 & 9 & 16 & 3 \\
+        1 & 8 & 27 & 64 & 4 
+        \CodeAfter \rowOp{1}{3}{$\times (-1)$}
+        \end{pNiceArray}
+        \hspace{1.8cm}
+        \rightarrow
+        \hspace{0.2cm}
+        \\
+        \begin{pNiceArray}{cccc|c}[margin]
+        1 & 1 & 1 & 1 & 1 \\
+        0 & 1 & 2 & 3 & 1 \\
+        0 & 3 & 8 & 15 & 2 \\
+        1 & 8 & 27 & 64 & 4 
+        \CodeAfter \rowOp{1}{4}{$\times (-1)$}
+        \end{pNiceArray}
+        \hspace{1.8cm}
+        \rightarrow
+        \hspace{0.2cm}
+        \begin{pNiceArray}{cccc|c}[margin]
+        1 & 1 & 1 & 1 & 1 \\
+        0 & 1 & 2 & 3 & 1 \\
+        0 & 3 & 8 & 15 & 2 \\
+        0 & 7 & 26 & 63 & 3
+        \end{pNiceArray}
+    \end{aligned}
+\end{equation}
+
+continue with the second column
+
+\begin{equation}
+    \begin{aligned}
+        \begin{pNiceArray}{cccc|c}[margin]
+        1 & 1 & 1 & 1 & 1 \\
+        0 & 1 & 2 & 3 & 1 \\
+        0 & 3 & 8 & 15 & 2 \\
+        0 & 7 & 26 & 63 & 3
+        \CodeAfter \rowOp{2}{3}{$\times (-3)$}
+        \end{pNiceArray}
+        \hspace{1.9cm}
+        \rightarrow
+        \hspace{0.3cm}
+        \\
+        \begin{pNiceArray}{cccc|c}[margin]
+        1 & 1 & 1 & 1 & 1 \\
+        0 & 1 & 2 & 3 & 1 \\
+        0 & 0 & 2 & 6 & -1 \\
+        0 & 7 & 26 & 63 & 3
+        \CodeAfter \rowOp{2}{4}{$\times (-7)$}
+        \end{pNiceArray}
+        \hspace{1.9cm}
+        \rightarrow
+        \hspace{0.3cm}
+        \begin{pNiceArray}{cccc|c}[margin]
+        1 & 1 & 1 & 1 & 1 \\
+        0 & 1 & 2 & 3 & 1 \\
+        0 & 0 & 2 & 6 & -1 \\
+        0 & 0 & 12 & 42 & -4
+        \end{pNiceArray}
+    \end{aligned}
+\end{equation}
+
+and finally we arrive at an upper triangular system 
+
+\begin{equation}
+    \begin{pNiceArray}{cccc|c}[margin]
+        1 & 1 & 1 & 1 & 1 \\
+        0 & 1 & 2 & 3 & 1 \\
+        0 & 0 & 2 & 6 & -1 \\
+        0 & 0 & 12 & 42 & -4
+        \CodeAfter \rowOp{3}{4}{$\times (-6)$}
+        \end{pNiceArray}
+        \hspace{1.9cm}
+        \rightarrow
+        \hspace{0.3cm}
+        \begin{pNiceArray}{cccc|c}[margin]
+        1 & 1 & 1 & 1 & 1 \\
+        0 & 1 & 2 & 3 & 1 \\
+        0 & 0 & 2 & 6 & -1 \\
+        0 & 0 & 0 & 6 & 2
+        \end{pNiceArray}
+\end{equation}
+
+which we can solve bottom-up to $x_4 = \frac{1}{3}$, $2x_3 + 6x_4 = -1 \rightarrow x_3 = -\frac{3}{2}$,
+$x_2 + 2x_3 + 3x_4 = 1 \rightarrow x_2 = 3$ and $x_1 + x_2 + x_3 + x_4 = 1 \rightarrow x_1 = -\frac{5}{6}$.
+
+\subsubsection{General principle}
+
+Formulated abstractly, we
+
+\begin{enumerate}
+    \item go through the columns of $\mat{A}$ from left to 
+    right and eliminate all entries below the diagonal until we obtain an upper 
+    system, at the $k$-th stage of this procedure, we have reached a system $\mat{A}^{(k)}\vec{x} = b^{(k)}$
+    where
+    \begin{equation}
+        \mat{A}^{(k)} = \begin{pmatrix}
+            \mat{A}_{11}^{(k)} & \mat{A}_{12}^{(k)} \\
+            0 & \mat{A}_{22}^{(k)}
+        \end{pmatrix}
+    \end{equation}
+    with $\mat{A}_{11}^{(k)} \in \mathcal{R}^{(k-1) \times (k-1)}$ upper triangular. We then eliminate
+    all elements in the $k$-th column below the diagonal by subtracting scaled versions on the $k$-th row
+    to all rows $i$ with $i>k$:
+    \begin{equation}
+        \begin{array}{ll}
+            a_{i j}^{(k+1)}=a_{i j}^{(k)}-m_{i k} a_{k j}^{(k)}, & i=k+1, ..., n, j=k+1, ..., n, \\
+            b_i^{(k+1)}=b_i^{(k)}-m_{i k} b_k^{(k)}, & i=k+1, ..., n,
+        \end{array}
+    \end{equation}
+    with $m_{ik} = \frac{a^{(k)}_{ik}}{a^{(k)}_{kk}}$. Each stage requires $\mathcal{O}(n^2)$ operations, the whole procedure $\mathcal{O}(n^3)$.
+    $j$ starts at $k+1$, because we already know the result for $j=k$ (by design $a_{ik}^{(k+1)} = 0,i>k$).
+    \item the triangular system can then be solved bottom-up
+\end{enumerate}
+
+Gaussian elimination is equivalent to a factorization approach, which makes repeated solves for different right-hand-sides $\vec{b}$
+efficient, see Sec. \ref{app:lu_factorization}.
+
+\subsubsection{The need for pivoting}
+
+\redbox{\textbf{Problem:} The procedure above breaks down for $a^{(k)}_{kk} = 0$. For large $m_{ik} = \frac{a^{(k)}_{ik}}{a^{(k)}_{kk}}$, 
+low-order digits of $a_{i j}^{(k)}$ and $b_i^{(k)}$ will be lost.}
+
+Consider the simple example system
+
+\begin{equation}
+    \begin{pNiceArray}{cc|c}[margin]
+        \epsilon & 1 & 1 \\
+        1 & 1 & 2 \\
+    \end{pNiceArray}
+\end{equation}
+
+with Gaussian elimination we yield
+
+\begin{equation}
+    \begin{pNiceArray}{cc|c}[margin]
+        \epsilon & 1 & 1 \\
+        0 & 1 - \frac{1}{\epsilon} & 2  - \frac{1}{\epsilon} \\
+    \end{pNiceArray}
+\end{equation}
+
+breaking down for $\epsilon = 0$ and leading 
+to cancellation for small $\epsilon$.
+
+\greenbox{\textbf{Idea:} We exchange rows (and columns) to minimize $m_{ik}$ at the $k$-th
+stage of Gaussian elimination. For instance
+\begin{equation}
+        \begin{pNiceArray}{cc|c}[margin]
+        \epsilon & 1 & 1 \\
+        1 & 1 & 2 \\
+    \end{pNiceArray}
+    \rightarrow
+    \begin{pNiceArray}{cc|c}[margin]
+        1 & 1 & 2 \\
+        \epsilon & 1 & 1
+    \end{pNiceArray}
+    \rightarrow
+    \begin{pNiceArray}{cc|c}[margin]
+        1 & 1 & 2 \\
+        0 & 1 - \epsilon & 1 - \epsilon
+    \end{pNiceArray}
+\end{equation}
+is unproblematic.
+}
+
+\bluebox{\textbf{Partial pivoting}: At the start of the $k$-th stage of Gaussian elimination exchange the
+$k$-th and $r$-th row, where
+\begin{equation}
+    r = \argmax_{k \leq i \leq n} |a_{ik}^{(k)}|
+\end{equation}
+such that $m_{ik} < 1, i=k+1, ..., n$.
+}
+
+One can also combine row and column swaps to minimize $m_{ik}$ further (\textit{complete pivoting}) but this
+requires $\mathcal{O}(n^3)$ comparison operations in total compared to the $\mathcal{O}(n^2)$ comparison operations 
+of partial pivoting.
+
+\subsubsection{Error amplification}
+
+As previously explained, rounding errors in the right-hand side $\vec{b}$ will be amplified by the conditioning of $\mat{A}$ 
+to errors in the solution vector $\vec{x}$. Gaussian elimination with partial pivoting in finite precision 
+hereby exactly solves a perturbed linear system (see \cite[Theorem 9.5]{higham02}). Both results combined can let
+us predict the practical forward error of the linear solve, which goes beyond the scope of this exposition.
+
+\pagebreak
