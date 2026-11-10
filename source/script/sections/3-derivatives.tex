@@ -22,12 +22,12 @@ and the Hessian matrix
 
 which is the Jacobian of the gradient. 
 
-There are three principal ways of calculating such derivatives on the computer
+There are three principal ways of calculating such derivatives on the computer:
 
 \begin{itemize}
     \item \textbf{symbolic derivatives}: we calculate the derivatives by hand and 
     implement them manually on the computer, however expressions can become very large 
-    and symbolic derivations become impossible when the objective itself is a complex computer
+    and symbolic derivations become practically impossible when the objective itself is a complex computer
     program
     \item \textbf{finite differencing}: one approximates the derivative at a given point based on function evaluations around that point; there is a trade-off between truncation and floating-point error
     \item \textbf{automatic differentiation}: based on the implementation of the function, derivatives are calculated
@@ -144,209 +144,125 @@ simply not feasible.
 \label{app:autodiff}
 
 Is there a way to improve upon finite differencing, faster and more exact?
-Consider the function $f: \mathbb{R}^n \rightarrow \mathbb{R}^m$ is implemented
+Consider the function $f: \mathbb{R}^N \rightarrow \mathbb{R}^M$ is implemented
 on the computer - the function is not a black box but build from a certain set 
 of primitive building blocks. This knowledge - captured in a computational graph
 - will allow us to calculate accurate derivatives very quickly. Based on the chain 
 rule and known derivatives of a set of primitive operations, we can efficiently 
 and accurately (to machine precision) calculate derivatives.
 
-\greenbox{
-    Intuitively
-    \begin{itemize}
-        \item forward-mode automatic differentiation forward propagates
-        a perturbation $\vec{v} \in \mathbb{R}^n$ at $\vec{x}$ (with $\vec{v}$ sufficiently small
-        so we can linearize $\vec{f}$ around $\vec{x}$) in the input space through the computational graph of the function $\vec{f}$ to
-        a resulting perturbation $\left.\mat{J}_\vec{f}\right|_{\vec{x}} \vec{v}$ in the output space
-        \item backward-mode automatic differentiation relates output perturbations back to 
-        input perturbations, projecting perturbations in the output space
-        $\vec{p} \in \mathbb{R}^m$ onto the output perturbations caused by the base vectors of
-        the input space
+\subsubsection{Mathematical expressions as computational graphs}
 
-        \begin{equation}
-            \left.\mat{J}_\vec{f}^T\right|_{\vec{x}} \vec{p} =
-            \begin{pmatrix}
-            - & (\partial_{x_1} \vec{f})^T & - \\
-            - & (\partial_{x_2} \vec{f})^T & - \\
-            & \vdots & \\
-            - & (\partial_{x_n} \vec{f})^T & -
-            \end{pmatrix}
-            \vec{p}
-            = \begin{pmatrix}
-            (\partial_{x_1} \vec{f})^T \vec{p} \\
-            (\partial_{x_2} \vec{f})^T \vec{p} \\
-            \vdots \\
-            (\partial_{x_n} \vec{f})^T \vec{p}
-            \end{pmatrix}
-        \end{equation}
+A mathematical expression like
 
-        for a scalar output and $p = 1$ this amounts to the derivatives of this
-        output with respect to all inputs.
-    \end{itemize}
-}
+\begin{equation}
+    f(x_1,x_2) = (x_1 + x_2) x_1
+\end{equation}
 
-\subsubsection{Forward-mode automatic differentiation}
+can be understood entirely as a composition of elementary functions, here
+addition and multiplication. Written abstractly,
 
-In a simulation we typically start at initial conditions $\vec{x} \in \mathbb{R}^N$ on which
-we apply a chain of transformations, e.g.
+\begin{equation}
+    f(\vec{x}) = g(h(x_1,x_2),x_1)
+    \label{eq:example_composition}
+\end{equation}
+
+here with $h(a,b) = a + b$ and $g(a,b) = ab$.
+
+As $f$ is a composition of functions, a chain of dependencies,
+it makes sense to illustrate it in a computational graph with functions as nodes and dependencies
+as arrows. In this example, $x_1$ enters both into $h$ and into $g$. In the computational 
+graph we will make such broadcast relations explicit, here 
+with a function $f(a) = \begin{pmatrix} a \\ a\end{pmatrix}$. The computational graph 
+of $f$ is given in Fig. \ref{fig:simple_forward}, shown is an example evaluation
+at $x_1 = 2, x_2 = 1$.
+
+% add simple-forward.pdf
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=1.0\textwidth]{figures/simple-forward.pdf}\hfill
+  \caption{Computational graph of $f(\vec{x}) = g(h(x_1,x_2),x_1)$. Shown is a forward pass for $x_1 = 2, x_2 = 1$.}
+  \label{fig:simple_forward}
+\end{figure}
+
+\greenbox{The basic idea of automatic differentiation is that when for every elementary function a derivative rule
+is implemented, the overall derivative of the computational graph follows directly from the chain rule.}
+
+\subsubsection{The derivative rules: Jacobian vector products and vector Jacobian products}
+
+To understand the form of the derivative rules, let us consider a simple computational graph,
+where the same operation is concatenated many times, as typical for the time steps in a numerical
+simulation,
 
 \begin{equation}
     \vec{f} = \vec{g}_m \circ \cdots \circ \vec{g}_2 \circ \vec{g}_1, \quad \vec{f}(\vec{x}) = \vec{g}_m(\dots \vec{g}_2(\vec{g}_1(\vec{x})))
 \end{equation}
 
-with for simplicity $\vec{f},\vec{g}_m,\cdots,\vec{g}_1: \mathbb{R}^N \rightarrow \mathbb{R}^N$. We might be interested in
-the sensitivity of the simulation output to a wiggle $\vec{v}$ in the initial conditions as captured
-by the Jacobian vector product (JVP) $\mat{J}_\vec{f}(\vec{x}) \vec{v}$ with $\mat{J}_\vec{f}(\vec{x}) \in \mathbb{R}^{N \times N}$
-if we linearize $\vec{f}$ around $\vec{x}$.
+with $\vec{f},\vec{g}_m,\cdots,\vec{g}_1: \mathbb{R}^N \rightarrow \mathbb{R}^N$. 
 
-By the chain rule
+By the chain rule, the Jacobian of $\vec{f}$ is given by
 
 \begin{equation}
-    \mat{J}_\vec{f}(\vec{x}) = \mat{J}_{\vec{g}_m}(\vec{g}_{m-1},\cdots, g_1(\vec{x})) \cdots \mat{J}_{\vec{g}_2}(\vec{g}_1(\vec{x})) \mat{J}_{\vec{g}_1}(\vec{x})
+    \mat{J}_\vec{f}(\vec{x}) = \mat{J}_{\vec{g}_m}(\vec{g}_{m-1}(\cdots(g_1(\vec{x})))) \cdots \mat{J}_{\vec{g}_2}(\vec{g}_1(\vec{x})) \mat{J}_{\vec{g}_1}(\vec{x})
 \end{equation}
 
-which we can calculate in $m - 1$ matrix-matrix multiplications, each scaling with $\mathcal{O}(N^3)$ (naively) (or e.g. $\mathcal{O}(N^{\log_2 7})$ with Strassen's algorithm \citep{strassen69}),
-leading to an overall scaling of calculating the Jacobian of $\mathcal{O}(mN^3)$. But for a JVP
-we don't actually need to compute the Jacobian, we can just evaluate
+which we can calculate in $m - 1$ matrix-matrix multiplications, each scaling with $\mathcal{O}(N^3)$ (naively)
+(or e.g. $\mathcal{O}(N^{\log_2 7})$ with Strassen's algorithm \citep{strassen69}), leading to an overall scaling 
+of calculating the Jacobian of $\mathcal{O}(mN^3)$.
 
-\begin{equation}
-    \mat{J}_\vec{f}(\vec{x}) \vec{v} = \mat{J}_{\vec{g}_m}(\vec{g}_{m-1}(\cdots(g_1(\vec{x})))) \cdots \mat{J}_{\vec{g}_2}(\vec{g}_1(\vec{x})) \mat{J}_{\vec{g}_1}(\vec{x}) \vec{v}
-\end{equation}
+\redbox{\textbf{Problem:} Materializing the full Jacobian by chain rule is costly.}
 
-from right to left with $m-1$ matrix-vector products, each costing only $\mathcal{O}(N^2)$!
+\greenbox{\textbf{Alleviation:} In typical applications like calculating the gradient of a
+scalar loss (e.g. for optimization) or computing a linear response (e.g. in sensitivity analysis), the full Jacobian 
+does not need to be materialized.}
 
-If we capture the dependency structure of a composition of functions as a computational graph,
-with functions as nodes and dependencies as arrows, calculating the JVP amounts to
 \begin{itemize}
-    \item starting from the inputs evaluate the nodes to calculate the inputs to the next nodes (\textit{primals}) in a forward pass
-    \item in the same forward pass, starting at a \textit{tangent} $\vec{v}$ in the input space calculate the JVPs of the nodes (evaluated at the \textit{primals}), giving the \textit{tangents} to the following nodes
+    \item for a scalar loss $J(\vec{x}) = L(\vec{f}(\vec{x}))$, $J,L: \mathbb{R}^N \to \mathbb{R}$, the
+    gradient is given via the chain rule as
+    \begin{equation}
+        \vec{\nabla} L(\vec{x}) = \mat{J}_\vec{f}(\vec{x})^T \vec{\nabla} J(\vec{x}) = \mat{J}^T_{\vec{g}_1}(\vec{x}) \mat{J}^T_{\vec{g}_2}(\vec{g}_1(\vec{x}))  \cdots \mat{J}_{\vec{g}_m}^T(\vec{g}_{m-1}(\cdots(g_1(\vec{x})))) \vec{\nabla} J(\vec{g}_{m}(\cdots(g_1(\vec{x}))))
+    \end{equation}
+    which can be calculated via $m$ Jacobian-transposed vector products (each of cost $N^2$), 
+    also called vector Jacobian products ($(J^T v)^T =v^T J$) (VJP); note that the chain of VJPs is calculated
+    from the back to the front of the computational graph, called a \textbf{backward pass}, and the evaluation points must be calculated in a prior 
+    forward pass; \textbf{the total cost of calculating the gradient via automatic differentiation is similar to 
+    the cost of evaluating the objective itself - a great advantage over finite differencing}
+    \item the linear response of $\vec{f}$ in a direction $\vec{v}$ is given by
+    \begin{equation}
+        \mat{J}_\vec{f}(\vec{x}) \vec{v} = \mat{J}_{\vec{g}_m}(\vec{g}_{m-1}(\cdots(g_1(\vec{x})))) \cdots \mat{J}_{\vec{g}_2}(\vec{g}_1(\vec{x})) \mat{J}_{\vec{g}_1}(\vec{x}) \vec{v}
+    \end{equation}
+    which can be calculated via $m$ Jacobian vector products (JVP), front to back through the computational graph, called a \textbf{forward pass}
 \end{itemize}
 
-Forward differentiating through computational graphs is commonly called forward-mode
-automatic differentiation\footnote{We will also use \textit{autodiff} to refer to automatic differentiation.}, forwardpropagation, or, drawing from differential geometry
-terminology, pushforward.\footnote{More details regarding the relation to
-differential geometry can be found under \href{https://juliadiff.org/ChainRulesCore.jl/stable/maths/propagators.html}{https://juliadiff.org/ChainRulesCore.jl/stable/maths/propagators.html}.}
+Therefore, the derivative rules implemented for every primitive operation are the
+vector Jacobian product (VJP) and Jacobian vector product (JVP).
 
-\greenbox{Partial derivatives $\partial_{x_i}\vec{f}$ are JVPs with the basis vectors, $\partial_{x_i}\vec{f} = \mat{J}_\vec{f}\vec{\hat{e}}_i$.}
-
-\subsubsubsection{Example of forward differentiation through a computational graph}
-
-Consider the following composition of functions
-
-\begin{equation}
-    \vec{f}(\vec{x}) = 
-    \begin{pmatrix}
-        g(h(x_1,x_2)) \\
-        u(h(x_1, x_2), x_2)
-    \end{pmatrix}
-    \label{eq:example_composition}
-\end{equation}
-
-with some functions $g: \mathbb{R} \rightarrow \mathbb{R}, h: \mathbb{R}^2 \rightarrow \mathbb{R}, u: \mathbb{R}^2 \rightarrow \mathbb{R}$.
-As $\vec{f}$ is a composition of functions, a chain of dependencies,
-it makes sense to illustrate it in a computational graph with functions as nodes and dependencies
-as arrows, as done in Fig. \ref{fig:comp_graph}.
-
-\begin{figure}[!htb]
- \centering
- \includesvg[width=1.0\textwidth]{figures/comp_graph.svg}\hfill
- \caption{Illustrated is the computational graph of a function $\vec{f}: \mathbb{R}^2 \rightarrow \mathbb{R}^2$ (given in Eq. \ref{eq:example_composition})
- which is composed of functions $g: \mathbb{R} \rightarrow \mathbb{R}, h: \mathbb{R}^2 \rightarrow \mathbb{R}, u: \mathbb{R}^2 \rightarrow \mathbb{R}$
- depicted as nodes in the computational graph. Input relations are depicted as arrows.}
- \label{fig:comp_graph}
-\end{figure}
-
-Consider a Jacobian-vector-product (JVP), here for our example function $\vec{f}$
-
-\begin{equation}
-    \mat{J}_\vec{f} \vec{v} = \begin{pmatrix}
-                                (\partial_1 h)\,(\partial_1 g) & (\partial_2 h)\,(\partial_1 g) \\
-                                (\partial_1 h)\,(\partial_1 u) & (\partial_2 u) + (\partial_2 h)\,(\partial_1 u)
-                              \end{pmatrix} \vec{v}
-                            = \begin{pmatrix}
-                                (v_1\,\partial_1 h + v_2\,\partial_2 h)\,\partial_1 g \\
-                                (v_1\,\partial_1 h + v_2\,\partial_2 h)\,\partial_1 u + v_2\,\partial_2 u
-                              \end{pmatrix}
-    \label{eq:example_jvp}
-\end{equation}
-
-where $\partial_i$ denotes the partial derivative of a function with respect to its $i$-th argument.
-
-Calculating the JVP through the computational graph is illustrated in Fig. \ref{fig:forward_diff}.
-
-\begin{figure}[!htb]
- \centering
- \includesvg[width=1.0\textwidth]{figures/forward_diff.svg}\hfill
- \caption{Illustrated is the forward differentiation through the function 
- $\vec{f}$ (given in Eq. \ref{eq:example_composition}). The computational
- graph is evaluated from left to right, the tangent expressions correspond
- to the terms of the Jacobian-vector product as given in Eq. \ref{eq:example_jvp}.}
- \label{fig:forward_diff}
-\end{figure}
-
-\subsubsection{Reverse-mode automatic differentiation}
-Let us reconsider our simulation $\vec{f} = \vec{g}_m \circ \cdots \circ \vec{g}_2 \circ \vec{g}_1$ from before
-but we apply a scalar function $L: \mathbb{R}^N \rightarrow \mathbb{R}$ to the simulation output $\vec{f}(\vec{x})$,
-e.g. a loss $L(\vec{f}(\vec{x})) = ||\vec{f}(\vec{x}) - \vec{y}_{exp}||^2$ to an experimental measurement $\vec{y}_{exp} \in \mathbb{R}^N$.
-
-To optimize $L$, we are interested in the gradient $\vec{\nabla}_\vec{x}L$, which we could calculate in $N$ forward
-differentiations (for each base vector $\vec{\hat{e}}_i, i = 1,...,N$).
-
-Let us write out this gradient
-
-\begin{equation}
-    \vec{\nabla}_\vec{x}L(\vec{f}(\vec{x})) = \mat{J}_\vec{f}^T \vec{\nabla}_\vec{f} L =  \mat{J}_{\vec{g}_1}^T(\vec{x}) \mat{J}_{\vec{g}_2}^T(\vec{g}_1(\vec{x})) \cdots \mat{J}_{\vec{g}_m}^T(\vec{g}_{m-1}(\cdots(g_1(\vec{x})))) \vec{\nabla}_\vec{f} L
-\end{equation}
-
-We see that calculating the gradient amounts to a Jacobian transpose vector product (J'VP). Similar
-to the forward-mode automatic differentiation rather than calculating the Jacobian matrix explicitly by matrix
-multiplication, we perform a chain of matrix vector products, here J'VPs. Note that the 
-transpose has permuted the order of the Jacobians - we now move backwards through our computational graph.
-
-\yellowbox{To evaluate the Jacobians, we need the evaluations $\vec{g}_1,...\vec{g}_{m-1}$ obtained in a \textit{forward pass}
-through the computational graph. Therefore, \textbf{reverse-mode autodiff has memory complexity
-scaling linearly with the number of algorithm iterations}, which can become a bottleneck.}
-
-\greenbox{We can calculate the gradient of a scalar function in a single backward pass through the computational graph
-(which must be preceded by a forward pass).}
-
-If we capture the dependency structure of a composition of functions as a computational graph,
-with functions as nodes and dependencies as arrows, calculating the J'VP amounts to
+More generally
 \begin{itemize}
-    \item in a forward pass, evaluate all nodes, possibly precalculate the Jacobians of the nodes with respect to their inputs
-    \item starting from the output space calculate the J'VP backwards through the computational graph
+    \item the JVP calculates how a perturbation in the input space translates forwards through the linearization
+    of a function at the evaluation point to a perturbation in the output space
+    \item the VJP calculates how a perturbation in the output space projects back to perturbations in the input coordinates
 \end{itemize}
 
-Backward differentiation through a computational graph like this is commonly called reverse-mode
-automatic differentiation, backpropagation, or, again drawing from differential geometry terminology,
-pullback (of a differential form).
+The calculation of the JVP (the gradient) for the simple example from before is shown in Fig. \ref{fig:simple_backward}.
 
-\subsubsubsection{Example of backward differentiation through a computational graph}
-
-We consider the same example as before (Eq. \ref{eq:example_composition}). The J'VP reads
-
-\begin{equation}
-    \mat{J}_\vec{f}^T \vec{s} = \begin{pmatrix}
-                                (\partial_1 h)\,(\partial_1 g) & (\partial_2 h)\,(\partial_1 g) \\
-                                (\partial_1 h)\,(\partial_1 u) & (\partial_2 u) + (\partial_2 h)\,(\partial_1 u)
-                              \end{pmatrix}^T \vec{s}
-                            = \begin{pmatrix}
-                                (\partial_1 h)\,((\partial_1 g) s_1 + (\partial_1 u) s_2) \\
-                                (\partial_2 h)\,((\partial_1 g) s_1 + (\partial_1 u) s_2) + (\partial_2 u) s_2
-                              \end{pmatrix} 
-    \label{eq:example_vjp}
-\end{equation}
-
-which is illustrated on the computational graph in Fig. \ref{fig:backward_diff}. Often, one considers
-the transpose of the J'VP $(\mat{J}_\vec{f}^T \vec{s})^T=\vec{s}^T \mat{J}_\vec{f}$ and calls
-it Vector-Jacobian Product (VJP).
-
+% simple-backward.pdf
 \begin{figure}[!htb]
- \centering
- \includesvg[width=1.0\textwidth]{figures/backward_diff.svg}\hfill
- \caption{Backward differentiation illustrated for Eq. \ref{eq:example_composition}, the result
- from the backward pass corresponds to the Jacobian transpose vector product in Eq. \ref{eq:example_vjp}.}
- \label{fig:backward_diff}
+  \centering
+  \includegraphics[width=1.0\textwidth]{figures/simple-backward.pdf}\hfill
+  \caption{Illustration of the backward pass through $f(x_1,x_2) = (x_1 + x_2) x_1$ calculating the gradient at $x_1 = 2, x_2 = 1$.}
+  \label{fig:simple_backward}
 \end{figure}
+
+Should one need the full
+Jacobian, it can be calculated row-by-row via vector-Jacobian products
+with the basis vectors $(\hat{\vec{e}}_i)_j = \delta_{ij}$ or column-by-column
+via Jacobian vector products. One chooses between those two options
+based on whether the Jacobian has more rows than columns or vice very.
+For a function with many inputs and one scalar output, the Jacobian 
+is a single row (the transpose of the gradient) and can be calculated
+in one backward pass.
+
+For further information on automatic differentiation, see \cite{blondel2026,baydin18}.
 
 \pagebreak

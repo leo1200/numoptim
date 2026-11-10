@@ -44,62 +44,62 @@ under reasonable assumptions for how the inverse is computed,
 it will be as numerically stable as other 
 techniques we will mention.} \citep[Ch. 6]{rackauckas22}.
 
-\subsection{Example application of solving linear systems - linear regression}
-\label{sec:linear_regression}
+% \subsection{Example application of solving linear systems - linear regression}
+% \label{sec:linear_regression}
 
-Given $N$ measurements of $p$ different \textit{features} $x_{i1},...,x_{ip}$ (these might for
-instance be concentrations of different drugs administered to a patient) and outputs $y_i^{\text{data}}$ 
-(for instance the concentration of pathogens one day after drug administration), we want
-to find parameters $\beta_0,...,\beta_p$ in the linear relation
+% Given $N$ measurements of $p$ different \textit{features} $x_{i1},...,x_{ip}$ (these might for
+% instance be concentrations of different drugs administered to a patient) and outputs $y_i^{\text{data}}$ 
+% (for instance the concentration of pathogens one day after drug administration), we want
+% to find parameters $\beta_0,...,\beta_p$ in the linear relation
 
-\begin{equation}
-    y_i^{\text{predicted}} = \beta_0 + \sum_{k=1}^{p} \beta_k x_{ik}
-\end{equation}
+% \begin{equation}
+%     y_i^{\text{predicted}} = \beta_0 + \sum_{k=1}^{p} \beta_k x_{ik}
+% \end{equation}
 
-such that $\sum_{i=1}^{N} ||y_i^{\text{predicted}} - y_i^{\text{data}}||^2$ is minimized.
+% such that $\sum_{i=1}^{N} ||y_i^{\text{predicted}} - y_i^{\text{data}}||^2$ is minimized.
 
-In matrix notation with
+% In matrix notation with
 
-\begin{equation}
- \begin{gathered}
-    \vec{y}=\left(\begin{array}{c}
-        y_1 \\
-        \vdots \\
-        y_i \\
-        \vdots \\
-        y_N
-        \end{array}\right), \quad \mat{X}=\left[\begin{array}{cccc}
-        1 & x_{11} & \cdots & x_{1 p} \\
-        \vdots & \vdots & \ddots & \vdots \\
-        1 & x_{N 1} & \cdots & x_{N p}
-    \end{array}\right] \in \mathbb{R}^{N \times p} \\
-    \mat{X} \text{ with 1 column to allow for constant offset } \beta_0
- \end{gathered}
-\end{equation}
+% \begin{equation}
+%  \begin{gathered}
+%     \vec{y}=\left(\begin{array}{c}
+%         y_1 \\
+%         \vdots \\
+%         y_i \\
+%         \vdots \\
+%         y_N
+%         \end{array}\right), \quad \mat{X}=\left[\begin{array}{cccc}
+%         1 & x_{11} & \cdots & x_{1 p} \\
+%         \vdots & \vdots & \ddots & \vdots \\
+%         1 & x_{N 1} & \cdots & x_{N p}
+%     \end{array}\right] \in \mathbb{R}^{N \times p} \\
+%     \mat{X} \text{ with 1 column to allow for constant offset } \beta_0
+%  \end{gathered}
+% \end{equation}
 
-we can write our model as
+% we can write our model as
 
-\begin{equation}
-    \vec{y}^{\text{predicted}} = \mat{X} \vec{\beta}
-\end{equation}
+% \begin{equation}
+%     \vec{y}^{\text{predicted}} = \mat{X} \vec{\beta}
+% \end{equation}
 
-We can therefore estimate the \textit{optimal} parameters with
+% We can therefore estimate the \textit{optimal} parameters with
 
-\begin{equation}
-    \hat{\vec{\beta}} = \argmin_{\vec{\beta}}{||\vec{y}^{\text{data}} - \mat{X} \vec{\beta}||_2^2}
-\end{equation}
+% \begin{equation}
+%     \hat{\vec{\beta}} = \argmin_{\vec{\beta}}{||\vec{y}^{\text{data}} - \mat{X} \vec{\beta}||_2^2}
+% \end{equation}
 
-so
+% so
 
-\begin{equation}
-    \partial_{\vec{\beta}} ||\vec{y}^{\text{data}} - \mat{X} \vec{\beta}||_2^2 = -2 \mat{X}^T(\vec{y}^{\text{data}}-\mat{X} \vec{\beta}) \underbracket{=}_{!} 0
-\end{equation}
+% \begin{equation}
+%     \partial_{\vec{\beta}} ||\vec{y}^{\text{data}} - \mat{X} \vec{\beta}||_2^2 = -2 \mat{X}^T(\vec{y}^{\text{data}}-\mat{X} \vec{\beta}) \underbracket{=}_{!} 0
+% \end{equation}
 
-and written as a linear system
+% and written as a linear system
 
-\begin{equation}
-   \mat{X}^T \mat{X} \vec{\beta} = \mat{X}^T \vec{y}^{\text{data}}
-\end{equation}
+% \begin{equation}
+%    \mat{X}^T \mat{X} \vec{\beta} = \mat{X}^T \vec{y}^{\text{data}}
+% \end{equation}
 
 \subsection{Gaussian elimination}
 

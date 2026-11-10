@@ -74,6 +74,49 @@
       \verb https://arxiv.org/abs/1502.05767
       \endverb
     \endentry
+    \entry{blondel2026}{misc}{}{}
+      \name{author}{2}{}{%
+        {{un=0,uniquepart=base,hash=d3b6c8582cea4e8b6576137b6a72cadc}{%
+           family={Blondel},
+           familyi={B\bibinitperiod},
+           given={Mathieu},
+           giveni={M\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=56cc711d42c8750b06db1c3845f6c1a6}{%
+           family={Roulet},
+           familyi={R\bibinitperiod},
+           given={Vincent},
+           giveni={V\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{1c9e8fb8a1d150a9a5905c00ee140be4}
+      \strng{fullhash}{1c9e8fb8a1d150a9a5905c00ee140be4}
+      \strng{fullhashraw}{1c9e8fb8a1d150a9a5905c00ee140be4}
+      \strng{bibnamehash}{1c9e8fb8a1d150a9a5905c00ee140be4}
+      \strng{authorbibnamehash}{1c9e8fb8a1d150a9a5905c00ee140be4}
+      \strng{authornamehash}{1c9e8fb8a1d150a9a5905c00ee140be4}
+      \strng{authorfullhash}{1c9e8fb8a1d150a9a5905c00ee140be4}
+      \strng{authorfullhashraw}{1c9e8fb8a1d150a9a5905c00ee140be4}
+      \field{sortinit}{B}
+      \field{sortinithash}{d7095fff47cda75ca2589920aae98399}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{eprintclass}{cs.LG}
+      \field{eprinttype}{arXiv}
+      \field{title}{The Elements of Differentiable Programming}
+      \field{year}{2026}
+      \verb{eprint}
+      \verb 2403.14606
+      \endverb
+      \verb{urlraw}
+      \verb https://arxiv.org/abs/2403.14606
+      \endverb
+      \verb{url}
+      \verb https://arxiv.org/abs/2403.14606
+      \endverb
+    \endentry
     \entry{bryant2011computer}{book}{}{}
       \name{author}{2}{}{%
         {{un=0,uniquepart=base,hash=733e32bf9035c50457c549c4ca2d1a72}{%
