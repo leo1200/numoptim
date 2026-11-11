@@ -92,13 +92,15 @@ to minimize $L(\vec{\theta}_{k+1})$.}
 Consider we Taylor expand $L$ to first order
 
 \begin{equation}
-    L(\vec{\theta}_k + \alpha_k \vec{p}_k) = L(\vec{\theta}_k) + \alpha_k \vec{p}_k^T \vec{\nabla} L(\vec{\theta}_k) + \mathcal{O}(\alpha^2)
+    L(\vec{\theta}_k + \alpha_k \vec{p}_k) = L(\vec{\theta}_k) + \alpha_k \vec{p}_k^T \vec{\nabla}L_k + \mathcal{O}(\alpha^2)
 \end{equation}
+
+where we used the shortform $\vec{\nabla}L(\vec{\theta}_k):=\vec{\nabla}L_k$ for the gradient in the $k$-th iteration.
 
 Any direction with
 
 \begin{equation}
-    \vec{p}_k^T \vec{\nabla} L(\vec{\theta}_k) = ||\vec{p}_k|| \, ||\vec{\nabla} L(\vec{\theta}_k)|| \cos{\measuredangle \left(\vec{p}_k, \vec{\nabla} L(\vec{\theta}_k)\right)} < 0
+    \vec{p}_k^T \vec{\nabla}L_k = ||\vec{p}_k|| \, ||\vec{\nabla}L_k|| \cos{\measuredangle \left(\vec{p}_k, \vec{\nabla}L_k\right)} < 0
 \end{equation}
 
 will reduce $L$ to first order!
@@ -106,7 +108,7 @@ will reduce $L$ to first order!
 \subsection{Gradient Descent}
 
 \greybox{\textbf{The gradient $\vec{\nabla} L$ points in the direction of maximum ascent. Therefore the most
-natural choice for the search direction $\vec{p}_k$ is the negative gradient, $\vec{p}_k = -\vec{\nabla} L(\vec{\theta}_k)$.}}
+natural choice for the search direction $\vec{p}_k$ is the negative gradient, $\vec{p}_k = -\vec{\nabla}L_k$.}}
 
 In gradient descent we walk down the gradient of $L$, starting at some initial guess $\vec{\theta}^{(0)}$, so
 
@@ -151,24 +153,27 @@ a local maximum or saddle point) and for differentiable convex functions
 even sufficient conditions for global minima.
 
 This motivates applying Newton's root finding method on $\vec{\nabla}L(\vec{\theta}^*)$
-for finding stationary points.
+for finding stationary points,
 
 \begin{equation}
-    \vec{\theta}_{k+1} = \vec{\theta}_k - \mat{H}_L^{-1}(\vec{\theta}_k) \vec{\nabla}L(\vec{\theta}_k)
+    \vec{\theta}_{k+1} = \vec{\theta}_k - \mat{H}_k^{-1} \vec{\nabla}L_k
 \end{equation}
 
-\yellowbox{\textbf{Note:} When $\mat{H}_L(\vec{\theta}_k)$ is not positive definite,
+where we used the shortform $\mat{H}_L(\vec{\theta}_k) = \mat{H}_k$
+for the Hessian in the $k$-th iteration.
+
+\yellowbox{\textbf{Note:} When $\mat{H}_k$ is not positive definite,
 the Hessian might not be invertible, and even if the Hessian is invertible, the search direction
-might not satisfy the descent condition, $\vec{p}_k^T \vec{\nabla} L(\vec{\theta}_k) < 0$.}
+might not satisfy the descent condition, $\vec{p}_k^T \vec{\nabla}L_k < 0$.}
 
 \bluebox{Generally, any search direction
 \begin{equation}
-    \vec{p}_k = -\mat{B}_k^{-1} \vec{\nabla} L(\vec{\theta}_k)
+    \vec{p}_k = -\mat{B}_k^{-1} \vec{\nabla}L_k
 \end{equation}
 where $\mat{B}_k \in \mathbb{R}^{p \times p}$ is a symmetric positive definite matrix,
 \textbf{is a descent direction}, as
 \begin{equation}
-    \vec{p}_k^T \vec{\nabla} L(\vec{\theta}_k) = -\vec{\nabla} L(\vec{\theta}_k)^T \mat{B}_k^{-1} \vec{\nabla} L(\vec{\theta}_k) < 0
+    \vec{p}_k^T \vec{\nabla}L_k = -\vec{\nabla}L_k^T \mat{B}_k^{-1} \vec{\nabla}L_k < 0
 \end{equation}
 as the inverse of a positive definite matrix is also positive definite.
 }
@@ -200,6 +205,51 @@ as the inverse of a positive definite matrix is also positive definite.
     \item the inversion and calculation of the Hessian can be too costly $\rightarrow$ consider quasi-Newton methods like the Broyden–Fletcher–Goldfarb–Shanno algorithm
 \end{itemize}
 
+\subsubsection{Quasi-Newton method}
+
+A central problem of Newton's method is the costly calculation and inversion of the Hessian.
+For an objective $L: \mathbb{R}^N \to \mathbb{R}$ the calculation of the Hessian
+is about $N$ times more expensive than calculating a single gradient (so simple gradient 
+descent is much cheaper in large systems) and solving the linear 
+system $\mat{H}_k\vec{y} = \vec{\nabla}L_k$
+has a cost of $\mathcal{O}(N^3)$ with Gaussian elimination.
+
+Quasi-Newton methods instead rely on an approximation $\mat{B}_k$ to the Hessian
+which is updated in each step (a practical implementation might directly update the inverse).
+
+The update $\mat{B}_k$ hereby mimics a property which also holds for the true Hessian.
+Namely, we can relate the gradients between the iterations in a true Newton step via Taylor expansion
+
+\begin{equation}
+    \vec{\nabla}L(\vec{\theta}_{k+1}) = \vec{\nabla}L_k + \mat{H}_k \, (\vec{\theta}_{k+1} - \vec{\theta}_k) + \mathcal{o}(||\vec{\theta}_{k+1} - \vec{\theta}_k||)
+\end{equation}
+
+and we request this relation to hold for the next Hessian approximation $\mat{B}_{k+1}$,
+called the \textit{secand equation}
+
+\begin{equation}
+    \mat{B}_{k+1} \vec{s}_k = \vec{y}_k, \quad \vec{s}_k := \vec{\theta}_{k+1} - \vec{\theta}_k, \quad \vec{y}_k := \vec{\nabla}L(\vec{\theta}_{k+1}) - \vec{\nabla}L_k
+\end{equation}
+
+Intuitively, the \textit{secand condition} ensures that the approximation $\mat{B}_k$
+matches the curvature along the direction of the most-recent update step. Over 
+many iterations $\mat{B}_k$ (for instance initialized with the
+identity) can thus \textit{converge} to the true Hessian 
+along the search directions, which is sufficient for 
+superlinear convergence.
+
+We impose additional constraints on $\mat{B}_{k+1}$ for instance 
+that it be symmetric like a true Hessian. A famous update which 
+maintains symmetry and fulfills the secant equation is the \textbf{BFGS 
+formula}
+
+\begin{equation}
+    \mat{B}_{k+1} = \mat{B}_k - \frac{\mat{B}_k \vec{s}_k \vec{s}_k^T \mat{B}_k}{\vec{s}_k^T \mat{B}_k \vec{s}_k} + \frac{\vec{y}_k \vec{y}_k^T}{\vec{y}_k^T \vec{s}_k}
+\end{equation}
+
+Instead of $\vec{p}_k = -\mat{H}_k^{-1} \vec{\nabla}L_k$ the search direction 
+then is $\vec{p}_k = -\mat{B}_k^{-1} \vec{\nabla}L_k$.
+
 \subsection{Globalization strategies: Line search and trust region}
 
 We have seen that the direction taken in Newton's method might not be a descent direction.
@@ -220,34 +270,57 @@ In the following, we will re-motivate Gradient descent and Newton's method from 
 
 \subsubsection{Trust region view of Gradient descent and Newton's method}
 
-\textcolor{red}{TODO}
+Consider at the iteration $k$ we approximate our objective $L$ with the
+first order Taylor approximation
 
-\subsubsection{Line search view of Gradient descent and Newton's as well as Quasi-Newton methods}
+\begin{equation}
+    m_k(\vec{\theta}_k + \vec{p}) = L(\vec{\theta}_k) + \vec{p}^T \vec{\nabla}L_k
+\end{equation}
 
-\textcolor{red}{TODO}
+in a \textit{trust region} $||\vec{p}||_2 \leq \Delta_k$ with some $\Delta k$. $m_k$ attains
+its minimum at
 
-% Our second viewing angle comes from the line-search principle. Let us Taylor expand
-% $L$ to second order
+\begin{equation}
+    \vec{p}_k = -\frac{\Delta_k \vec{\nabla}L_k}{||L(\vec{\theta}_k)||_2}
+\end{equation}
 
-% \begin{equation}
-%     L(\vec{\theta}_k + \vec{p}) = \underbrace{L(\vec{\theta}_k) + \vec{p}^T \vec{\nabla} L(\vec{\theta}_k) + \frac{1}{2} \vec{p}^T \mat{H}_L(\vec{\theta}_k) \vec{p}}_{=: m_k(\vec{p})} + \mathcal{O}(||\vec{p}_k||^3)
-% \end{equation}
+such that the update step reads 
 
-% Assuming $\mat{H}_L(\vec{\theta}_k)$ is positive definite, then $m_k(\vec{p})$ is convex and
-% the stationary point $\vec{\nabla} m_k(\vec{p}_k) = \vec{0}$ is the unique minimizer of
-% $m_k$, so the optimal step direction under second order Taylor expansion. Put intuitively
-% we fit a parabola to $L$ and move to its minimum. We can 
-% determine $\vec{p}_k$ to
+\begin{equation}
+    \vec{\theta}_{k+1} = \theta_k -\frac{\Delta_k \vec{\nabla}L_k}{||L(\vec{\theta}_k)||_2}
+\end{equation}
 
-% \begin{equation}
-%     \vec{\nabla} m_k(\vec{p}_k) = \vec{\nabla} L(\vec{\theta}_k) + \mat{H}_L(\vec{\theta}_k) \vec{p} = 0 \quad \rightarrow \quad \vec{p}_k = -\mat{H}_L^{-1}(\vec{\theta}_k) \vec{\nabla} L(\vec{\theta}_k)
-% \end{equation}
+- just a form of \textbf{gradient descent}. Now consider we use a quadratic function of the form
 
-% which brings us back to Newton's method as derived above
+\begin{equation}
+     m_k(\vec{\theta}_k + \vec{p}) = L(\vec{\theta}_k) + \vec{p}^T \vec{\nabla}L_k + \frac{1}{2} \vec{p}^T \mat{B}_k \vec{p}
+\end{equation}
 
-% \begin{equation}
-%     \vec{\theta}_{k+1} = \vec{\theta}_k - \mat{H}_L^{-1}(\vec{\theta}_k) \vec{\nabla}L(\vec{\theta}_k)
-% \end{equation}
+where $B_k$ is either the Hessian $\mat{H}_k$ or an approximation to it.
+
+Assuming $\mat{H}_k$ is positive definite and the trust region is unconstrained, 
+then $m_k(\vec{p})$ is convex and the stationary point $\vec{\nabla} m_k(\vec{p}_k) = \vec{0}$ 
+is the unique minimizer of $m_k$, so the optimal step direction under second order Taylor expansion. 
+Put intuitively we fit a parabola to $L$ and move to its minimum. We can 
+determine $\vec{p}_k$ to
+
+\begin{equation}
+    \vec{\nabla} m_k(\vec{p}_k) = \vec{\nabla}L_k + \mat{H}_k \vec{p} = 0 \quad \rightarrow \quad \vec{p}_k = -\mat{H}_k^{-1} \vec{\nabla}L_k
+\end{equation}
+
+which brings us back to \textbf{Newton's} method as derived above
+
+\begin{equation}
+    \vec{\theta}_{k+1} = \vec{\theta}_k - \mat{H}_k^{-1} \vec{\nabla}L_k
+\end{equation}
+
+\subsubsection{Line search view of Gradient descent and Newton's method}
+
+In line search methods, we first choose a direction. It therefore makes sense that this direction 
+is a descent direction, i.e. that is reduces the objective to first order. As previously discussed
+both the gradient descent direction $\vec{p}_k = -\frac{\vec{\nabla}L_k}{||\vec{\nabla}L_k||}$
+as well as the Newton direction $\vec{p}_k = - \mat{H}_k^{-1} \vec{\nabla}L_k$
+fulfill this. Regarding the choice of step size one might for instance apply the Wolfe conditions.
 
 \subsection{Gauss-Newton for nonlinear least-squares optimization}
 
@@ -346,7 +419,7 @@ and the first term approximation to the Hessian
 into Newton optimization
 
 \begin{equation}
-    \vec{\theta}_{k+1} = \vec{\theta}_k - \mat{H}_L^{-1}(\vec{\theta}_k) \vec{\nabla}L(\vec{\theta}_k)
+    \vec{\theta}_{k+1} = \vec{\theta}_k - \mat{H}_k^{-1} \vec{\nabla}L_k
 \end{equation}
 
 yields the Gauss-Newton method
