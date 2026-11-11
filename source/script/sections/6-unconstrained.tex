@@ -143,8 +143,6 @@ of gradient descent.
 
 \subsection{Newton's method in optimization}
 
-We will motivate Newton's method in optimization in two ways.
-
 We have mentioned the connection between stationary points and local
 minima. Stationary points where $\vec{\nabla}L(\vec{\theta}^*) = \vec{0}$
 are necessary conditions for local minima
@@ -154,29 +152,6 @@ even sufficient conditions for global minima.
 
 This motivates applying Newton's root finding method on $\vec{\nabla}L(\vec{\theta}^*)$
 for finding stationary points.
-
-\begin{equation}
-    \vec{\theta}_{k+1} = \vec{\theta}_k - \mat{H}_L^{-1}(\vec{\theta}_k) \vec{\nabla}L(\vec{\theta}_k)
-\end{equation}
-
-Our second viewing angle comes from the line-search principle. Let us Taylor expand
-$L$ to second order
-
-\begin{equation}
-    L(\vec{\theta}_k + \vec{p}) = \underbrace{L(\vec{\theta}_k) + \vec{p}^T \vec{\nabla} L(\vec{\theta}_k) + \frac{1}{2} \vec{p}^T \mat{H}_L(\vec{\theta}_k) \vec{p}}_{=: m_k(\vec{p})} + \mathcal{O}(||\vec{p}_k||^3)
-\end{equation}
-
-Assuming $\mat{H}_L(\vec{\theta}_k)$ is positive definite, then $m_k(\vec{p})$ is convex and
-the stationary point $\vec{\nabla} m_k(\vec{p}_k) = \vec{0}$ is the unique minimizer of
-$m_k$, so the optimal step direction under second order Taylor expansion. Put intuitively
-we fit a parabola to $L$ and move to its minimum. We can 
-determine $\vec{p}_k$ to
-
-\begin{equation}
-    \vec{\nabla} m_k(\vec{p}_k) = \vec{\nabla} L(\vec{\theta}_k) + \mat{H}_L(\vec{\theta}_k) \vec{p} = 0 \quad \rightarrow \quad \vec{p}_k = -\mat{H}_L^{-1}(\vec{\theta}_k) \vec{\nabla} L(\vec{\theta}_k)
-\end{equation}
-
-which brings us back to Newton's method as derived above
 
 \begin{equation}
     \vec{\theta}_{k+1} = \vec{\theta}_k - \mat{H}_L^{-1}(\vec{\theta}_k) \vec{\nabla}L(\vec{\theta}_k)
@@ -224,6 +199,55 @@ as the inverse of a positive definite matrix is also positive definite.
     \item it searches critical points, not minima
     \item the inversion and calculation of the Hessian can be too costly $\rightarrow$ consider quasi-Newton methods like the Broyden–Fletcher–Goldfarb–Shanno algorithm
 \end{itemize}
+
+\subsection{Globalization strategies: Line search and trust region}
+
+We have seen that the direction taken in Newton's method might not be a descent direction.
+Globalization strategies are used to ensure that we make progress on the objective in some sense.
+The simplest kind of globalization strategy is a monotone method where
+always $L(\vec{\theta}_{k+1}) \leq L(\vec{\theta}_{k})$.
+
+There are two classes of globalization strategies:
+
+\begin{itemize}
+    \item line search methods: one first chooses a search direction and then finds a step size,
+    e.g. one solves the one-dimensional optimization problem of the stepsize which reduces the objective the most (there are more efficient strategies)
+    \item trust region methods: one first chooses a trust region on which a local model $m_k$ of the objective is assumed 
+    to hold and then moves to the minimum of the local model inside the trust region
+\end{itemize}
+
+In the following, we will re-motivate Gradient descent and Newton's method from a line search and trust region view.
+
+\subsubsection{Trust region view of Gradient descent and Newton's method}
+
+\textcolor{red}{TODO}
+
+\subsubsection{Line search view of Gradient descent and Newton's as well as Quasi-Newton methods}
+
+\textcolor{red}{TODO}
+
+% Our second viewing angle comes from the line-search principle. Let us Taylor expand
+% $L$ to second order
+
+% \begin{equation}
+%     L(\vec{\theta}_k + \vec{p}) = \underbrace{L(\vec{\theta}_k) + \vec{p}^T \vec{\nabla} L(\vec{\theta}_k) + \frac{1}{2} \vec{p}^T \mat{H}_L(\vec{\theta}_k) \vec{p}}_{=: m_k(\vec{p})} + \mathcal{O}(||\vec{p}_k||^3)
+% \end{equation}
+
+% Assuming $\mat{H}_L(\vec{\theta}_k)$ is positive definite, then $m_k(\vec{p})$ is convex and
+% the stationary point $\vec{\nabla} m_k(\vec{p}_k) = \vec{0}$ is the unique minimizer of
+% $m_k$, so the optimal step direction under second order Taylor expansion. Put intuitively
+% we fit a parabola to $L$ and move to its minimum. We can 
+% determine $\vec{p}_k$ to
+
+% \begin{equation}
+%     \vec{\nabla} m_k(\vec{p}_k) = \vec{\nabla} L(\vec{\theta}_k) + \mat{H}_L(\vec{\theta}_k) \vec{p} = 0 \quad \rightarrow \quad \vec{p}_k = -\mat{H}_L^{-1}(\vec{\theta}_k) \vec{\nabla} L(\vec{\theta}_k)
+% \end{equation}
+
+% which brings us back to Newton's method as derived above
+
+% \begin{equation}
+%     \vec{\theta}_{k+1} = \vec{\theta}_k - \mat{H}_L^{-1}(\vec{\theta}_k) \vec{\nabla}L(\vec{\theta}_k)
+% \end{equation}
 
 \subsection{Gauss-Newton for nonlinear least-squares optimization}
 
