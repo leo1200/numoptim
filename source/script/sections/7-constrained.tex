@@ -1,4 +1,597 @@
 \section{Constrained Optimization}
 \thispagestyle{plain}
 
-\textcolor{red}{TODO: optimality conditions, constrained problems (KKT conditions, SQP methods)}
+Generally, there might be constraints on our parameter $\vec{\theta}$.
+We might for instance want to find the minimum which lies on the surface
+of a unit sphere, so $\theta_1^2 + \theta_2^2 = 1$ or maybe inside the sphere,
+so $\theta_1^2 + \theta_2^2 \leq 1$. The first example is an equality constraint,
+which we can also write as $h(\vec{\theta}) = 1 - \theta_1^2 - \theta_2^2, h(\vec{\theta}) = 0$,
+the second is an inequality constraint which we can also write as 
+$g(\vec{\theta}) = 1 - \theta_1^2 - \theta_2^2, g(\vec{\theta}) \geq 0$.
+
+Generally, constrained optimization problems can be written in the form
+
+\begin{equation}
+    \min_{\vec{\theta} \in \mathbb{R}^n} L(\vec{\theta}) \quad \text{subject to} \quad \begin{cases}
+        h_i(\vec{\theta}) = 0, &i \in \mathcal{E} \\
+        g_j(\vec{\theta}) \geq 0, &j \in \mathcal{I}
+    \end{cases}
+\end{equation}
+
+where $ \mathcal{E}$ and $\mathcal{I}$ are index sets and our objective $L$ as well
+as the equality constraints $h_i$ and inequality constraints $g_j$ are smooth.
+
+If we define a feasible set of points fulfilling the conditions as 
+
+\begin{equation}
+    \Omega = \{ \vec{\theta} \, | \, h_i(\vec{\theta}) = 0, i \in \mathcal{E}; \, g_j(\vec{\theta}) \geq 0, j \in \mathcal{I}\}
+\end{equation}
+
+we can compactly write the optimization problem as
+
+\begin{equation}
+    \min_{\vec{\theta} \in \Omega} L(\vec{\theta})
+\end{equation}
+
+Similar to the necessary and sufficient conditions we introduced for local minima in
+unconstrained optimization (Sec. \ref{sec:unconstrained}), we will learn to characterize
+local minima in constrained optimization.
+
+% To decide whether to do second order conditions
+
+\bluebox{\textbf{Local minima in constrained optimization:} A vector $\vec{\theta}^*$ is called a \textbf{local minimum}
+of $L(\theta)$ on the feasible set $\Omega$ if $\vec{\theta}^* \in \Omega$ and there is a neighborhood $\mathcal{N}$
+of $\vec{\theta}^*$ such that $L(\vec{\theta}^*) \leq L(\vec{\theta})$ for $x \in \mathcal{N} \cap \Omega$.
+If $L(\vec{\theta}^*) < L(\vec{\theta})$ for $x \in \mathcal{N} \cap \Omega$ we speak of a strict local minimum.}
+
+Later, we get to know SQP methods for solving constrained optimization problems.
+
+\subsection{Constructive motivation of necessary conditions}
+
+We will find necessary conditions for local minima in constrained optimization by 
+trying to construct \textit{first order descent methods}. Let us start by 
+recapitulating the unconstrained case. Consider taking a step $\vec{s}$ from 
+a starting point $\vec{\theta}$. To first order the objective changes to
+
+\begin{equation}
+    L(\vec{\theta} + \vec{s}) = L(\vec{\theta}) + \vec{s}^T \vec{\nabla} L(\theta) + \mathcal{O}(||\vec{s}||^2)
+\end{equation}
+
+where for a descent step $\vec{s}^T \vec{\nabla} L(\vec{\theta}) < 0$, e.g. $\vec{s} = -\vec{\nabla} L(\vec{\theta})$.
+When $\vec{\nabla} L(\vec{\theta}) = 0$, no first order descent step exists, the necessary condition for a local minimum.
+
+\subsubsection{Motivation for one equality constraint}
+
+Now consider there is an equality constraint $h(\vec{\theta}) = 0$. Again we want to find
+a small first order descent step $\vec{s}$ which now also should leave the equality
+constraint intact to first order, so $\vec{s}^T \vec{\nabla} h(\vec{\theta}) = 0$,
+so the step $\vec{s}$ must be perpendicular to the constraint gradient $\vec{\nabla} h(\vec{\theta})$.
+Together there exists a feasible first order descent step if
+
+\begin{equation}
+    \exists \vec{s}: \quad \vec{s}^T \vec{\nabla} h(\vec{\theta}) = 0, \quad \vec{s}^T \vec{\nabla} L(\vec{\theta}) < 0
+\end{equation}
+
+These conditions are illustrated in Fig. \ref{fig:feasible_eq}
+
+For the necessary condition for a local minimum on the feasible set we ask the opposite question:
+\textit{When is there no such step $\vec{s}$?} Answer: When $\vec{\nabla} L(\vec{\theta})$ is parallel (or antiparallel)
+to $\vec{\nabla} h(\vec{\theta})$ (including when $\vec{\nabla} L(\vec{\theta}) = 0$). To make progress on the objective we need at least in part move
+antiparallel to $\vec{\nabla} L(\vec{\theta})$ but when $\vec{\nabla} L(\vec{\theta}) \parallel \vec{\nabla} h(\vec{\theta})$
+this would also necessitate moving in parallel (or antiparallel) to $\vec{\nabla} h(\vec{\theta})$ which our constraints forbids.
+In the unconstrained case, $\vec{\nabla} L(\vec{\theta})$ needed to be zero such that no progress on the objective
+was possible. If $\vec{\nabla} L(\vec{\theta}) = 0$ we still cannot make progress, but more
+generally $\vec{\nabla} L(\vec{\theta}) = \lambda \vec{\nabla} h(\vec{\theta})$ where $\lambda$
+can be any scalar forbids feasible progress on the objective in the constrained case 
+(reducing to the unconstrained condition for $\lambda = 0$).
+
+\begin{figure}[!htb]
+ \centering
+\begin{tikzpicture}[>={Stealth[length=2.6mm]}, line cap=round]
+  % Parameters: directions (in degrees) of the two arrows, and the radius.
+  \def\ah{125}   % direction of  \nabla h
+  \def\aL{10}    % direction of -\nabla L
+  \def\R{3.4}    % radius of the arc
+  \def\gap{0.2}  % distance between the feasible-direction arrow tips and the arc
+  \def\len{1.9}  % length of the gradient arrows
+
+  % Half plane  s^T \nabla L < 0 : arc coloured by the progress
+  % -s^T \nabla L, which is proportional to cos(angle between s and -\nabla L).
+  % Drawn as 2-degree pieces, from pale (no progress) to full colour (maximal).
+  \colorlet{Lpale}{Lcol!12}  % colour at zero progress
+  \foreach \d in {-90,-88,...,88} {
+    \pgfmathsetmacro\prog{100*cos(\d+1)}   % progress in percent of the maximum
+    \pgfmathsetmacro\dend{min(\d+2.3,90)}  % small overlap hides the seams
+    \draw[Lcol!\prog!Lpale, line width=2pt, line cap=butt] (\aL+\d:\R)
+        arc[start angle=\aL+\d, end angle=\aL+\dend, radius=\R];
+  }
+  % Line perpendicular to -\nabla L; dashed: boundary not included (< 0)
+  \draw[Lcol!80!black, thick, dashed] (\aL+90:\R+0.35) -- (\aL-90:\R+0.35);
+
+  % Feasible directions  s^T \nabla h = 0 : the two directions
+  % perpendicular to \nabla h
+  \draw[<->, gcol, line width=1.6pt] (\ah+90:\R-\gap) -- (\ah-90:\R-\gap);
+
+  % Right-angle marks
+  \draw[gcol!80!black] (\ah:0.25) -- ++(\ah+90:0.25) -- (\ah+90:0.25);
+  \draw[Lcol!80!black] (\aL:0.25) -- ++(\aL-90:0.25) -- (\aL-90:0.25);
+
+  % Gradient arrows
+  \draw[->, very thick, gcol!80!black] (0,0) -- (\ah:\len)
+      node[above left=-1pt] {$\vec{\nabla} h$};
+  \draw[->, very thick, Lcol!80!black] (0,0) -- (\aL:\len)
+      node[right] {$-\vec{\nabla} L$};
+
+  % Current point
+  \fill (0,0) circle[radius=1.6pt];
+
+  % Annotations
+  % Objective: label follows the arc. The path is longer than the text,
+  % so any font size fits.
+  \path[decorate, decoration={text along path, text align=center,
+      text={|\color{Lcol!70!black}|progress on the objective}}]
+      (\aL+103:\R+0.5) arc[start angle=\aL+103, end angle=\aL-7, radius=\R+0.5];
+  \node[Lcol!70!black] at (\aL-50:2.1) {$\vec{s}^T\vec{\nabla} L < 0$};
+  % Constraint
+  \node[gcol!70!black, align=center] at (\ah+47:2.7)
+      {allowed by\\the constraint\\[3pt]$\vec{s}^T\vec{\nabla} h = 0$};
+\end{tikzpicture}
+ \caption{Feasible directions with equality constraint.}
+ \label{fig:feasible_eq}
+\end{figure}
+
+In conclusion,
+
+\begin{equation}
+    \vec{\nabla} L(\vec{\theta}) = \lambda \vec{\nabla} h(\vec{\theta}), \quad \lambda \in \mathbb{R}
+\end{equation}
+
+is our necessary condition. Introducing the Lagrangian
+
+\begin{equation}
+    \mathcal{L}(\vec{\theta}, \lambda) = L(\vec{\theta}) - \lambda h(\vec{\theta})
+\end{equation}
+
+we can equivalently formulate the necessary condition 
+as $\vec{\nabla}_\vec{\theta} \mathcal{L}(\vec{\theta}^*, \lambda^*) = 0$ 
+with Lagrange multiplier $\lambda^* \in \mathbb{R}$.
+
+\subsubsection{Motivation for one inequality constraint}
+\label{sec:ineq_motivation}
+
+Equality constraints modify the necessary condition everywhere, they always bite, are
+always active. Inequality constraints aren't, we can be in regions where any sufficiently small
+steps remains in the feasible set. We call an inequality constraint $g(x) \geq 0$ active if
+$g(x) = 0$ and inactive if $g(x) > 0$. For inequality constraints we have to differentiate between when they are active
+and when they are not. Overall, for a feasible $\vec{\theta}$ we can define the active 
+set as the indices of the equality constraints (as they always bite) and the active inequality constraints,
+
+\begin{equation}
+    \mathcal{A}(\vec{\theta}) = \mathcal{E} \cup \{j \in \mathcal{I} | g_j(\vec{\theta}) = 0 \}
+\end{equation}
+
+If $g(x)$ is inactive we can always choose a step sufficiently small that the constraint
+does not bite, therefore the unconstrained condition for local minima is maintained,
+$\vec{\nabla} L(\vec{\theta}) = 0$.
+
+Now consider $g(x) \geq 0$ is active, so $g(x) = 0$. This is similar to the case of the
+equality constraint. However, here it is okay if our small step takes us to 
+$g(x) > 0$, it needs to be positive not zero to first order. Therefore, there
+exists a feasible step $\vec{s}$ if 
+
+\begin{equation}
+    \exists \vec{s}: \quad \vec{s}^T \vec{\nabla} g(\vec{\theta}) \geq 0, \quad \vec{s}^T \vec{\nabla} L(\vec{\theta}) < 0
+\end{equation}
+
+Note that this restriction is less restrictive than for the equality constraint and therefore
+the negation, the case when there is no possible search direction will be more restrictive.
+Namely, the condition for local minima is 
+
+\begin{equation}
+    \label{eq:ineq_necessary}
+    \vec{\nabla} L(\vec{\theta}) = \lambda \vec{\nabla} g(\vec{\theta}), \quad \lambda \geq 0
+\end{equation}
+
+(note $\lambda \geq 0$). Making progress on the objective requires moving along 
+$-\vec{\nabla} L(\vec{\theta})$, not violating the constraint means 
+moving along $\vec{\nabla} g(\vec{\theta})$. When $\vec{\nabla} L(\vec{\theta})$
+and $\vec{\nabla} g(\vec{\theta})$ are parallel (not antiparallel) this is impossible.
+The possible step directions allowed by Eq. \ref{eq:ineq_necessary} are illustrated
+in Fig. \ref{fig:feasible_ineq}.
+
+\begin{figure}[!htb]
+ \centering
+\begin{tikzpicture}[>={Stealth[length=2.6mm]}, line cap=round]
+  % Parameters: directions (in degrees) of the two arrows, and the radius.
+  % The wedge below assumes  \aL < \ag < \aL + 180.
+  \def\ag{125}   % direction of  \nabla g
+  \def\aL{10}    % direction of -\nabla L
+  \def\R{3.4}    % radius of the outer arc
+  \def\gap{0.2}  % radial offset between the two arcs
+  \def\len{1.9}  % length of the arrows
+
+  % Optional neutral shading of the feasible wedge (uncomment to use)
+  % \fill[black!8] (0,0) -- (\ag-90:\R-\gap)
+  %     arc[start angle=\ag-90, end angle=\aL+90, radius=\R-\gap] -- cycle;
+
+  % Half plane  s^T \nabla g >= 0  (outer arc)
+  \draw[gcol, line width=2pt, line cap=butt] (\ag-90:\R)
+      arc[start angle=\ag-90, end angle=\ag+90, radius=\R];
+  % Half plane  s^T \nabla L < 0 : arc coloured by the progress
+  % -s^T \nabla L, which is proportional to cos(angle between s and -\nabla L).
+  % Drawn as 2-degree pieces, from pale (no progress) to full colour (maximal).
+  \colorlet{Lpale}{Lcol!12}  % colour at zero progress
+  \foreach \d in {-90,-88,...,88} {
+    \pgfmathsetmacro\prog{100*cos(\d+1)}   % progress in percent of the maximum
+    \pgfmathsetmacro\dend{min(\d+2.3,90)}  % small overlap hides the seams
+    \draw[Lcol!\prog!Lpale, line width=2pt, line cap=butt] (\aL+\d:\R-\gap)
+        arc[start angle=\aL+\d, end angle=\aL+\dend, radius=\R-\gap];
+  }
+
+  % Lines perpendicular to the arrows.
+  % Solid: boundary belongs to the set (>= 0); dashed: it does not (< 0).
+  \draw[gcol!80!black, thick]         (\ag+90:\R+0.35) -- (\ag-90:\R+0.35);
+  \draw[Lcol!80!black, thick, dashed] (\aL+90:\R+0.35) -- (\aL-90:\R+0.35);
+
+  % Right-angle marks
+  \draw[gcol!80!black] (\ag:0.25) -- ++(\ag+90:0.25) -- (\ag+90:0.25);
+  \draw[Lcol!80!black] (\aL:0.25) -- ++(\aL-90:0.25) -- (\aL-90:0.25);
+
+  % Arrows
+  \draw[->, very thick, gcol!80!black] (0,0) -- (\ag:\len)
+      node[above left=-1pt] {$\vec{\nabla} g$};
+  \draw[->, very thick, Lcol!80!black] (0,0) -- (\aL:\len)
+      node[right] {$-\vec{\nabla} L$};
+
+  % Current point
+  \fill (0,0) circle[radius=1.6pt];
+
+  % Annotations
+  % Label follows the arcs, centred over the feasible wedge. The path is longer
+  % than the wedge and lies beyond the line ends, so any font size fits.
+  \path[decorate, decoration={text along path, text align=center,
+      text={feasible step directions}}]
+      (\aL+110:\R+0.5) arc[start angle=\aL+110, end angle=\ag-110, radius=\R+0.5];
+  \node[gcol!70!black] at (\ag+47:2.1) {$\vec{s}^T\vec{\nabla} g \geq 0$};
+  \node[Lcol!70!black] at (\aL-50:2.1) {$\vec{s}^T\vec{\nabla} L < 0$};
+\end{tikzpicture}
+ \caption{Feasible directions with inequality constraint.}
+ \label{fig:feasible_ineq}
+\end{figure}
+
+We now bring both cases (constraints active and inactive) together in terms of a formulation
+on the Lagrangian. Given the Lagrangian
+
+\begin{equation}
+    \mathcal{L}(\vec{\theta}, \lambda) = L(\vec{\theta}) - \lambda g(\vec{\theta})
+\end{equation}
+
+the necessary condition of a local minimum under the inequality constraint $g(\vec{\theta}) \geq 0$ is
+
+\begin{equation}
+    \vec{\nabla}_\vec{\theta} \mathcal{L}(\vec{\theta}^*, \lambda^*) = 0, \lambda^* \geq 0 \quad \text{and} \quad \lambda^* g(\vec{\theta}^*) = 0
+\end{equation}
+
+The \textit{complimentarity conditions} $\lambda^* g(\vec{\theta}^*) = 0$ hereby 
+ensures the necessary conditions on the unconstrained objective $\vec{\nabla} L(\vec{\theta}) = 0$
+is met, when the constraint is inactive ($g(\vec{\theta}^*) \neq 0$).
+
+\subsubsection{Motivation for multiple constraints}
+
+Let us now motivate how constraints combine. Consider two equality 
+constraints $h_1(\vec{\theta}) = 0, h_2(\vec{\theta}) = 0$. 
+The condition for the existence of a descent step $\vec{s}$ 
+naturally modifies to
+
+\begin{equation}
+    \exists \vec{s}: \quad \vec{s}^T \vec{\nabla} h_1(\vec{\theta}) = 0, \quad \quad \vec{s}^T \vec{\nabla} h_2(\vec{\theta}) = 0, \quad \vec{s}^T \vec{\nabla} L(\vec{\theta}) < 0,
+\end{equation}
+
+- it becomes stricter, now two equality constraints need to be linearly fulfilled rather than one.
+Consequently, there will now be \textit{more} situations where we cannot find an appropriate descent
+direction, the necessary condition for a local minimum becomes \textit{looser}. Namely, when
+
+\begin{equation}
+    \vec{\nabla} L(\vec{\theta}) = \lambda_1 \vec{\nabla} h_1(\vec{\theta}) + \lambda_2 \vec{\nabla} h_2(\vec{\theta}), \quad \lambda_1, \lambda_2 \in \mathbb{R}
+\end{equation}
+
+then making progress on the objective would mean linearly violating at least one of the constraints.
+
+Introducing the Lagrangian
+
+\begin{equation}
+    \mathcal{L}(\vec{\theta}, \vec{\lambda}) = L(\vec{\theta}) - \lambda_1 h_1(\vec{\theta}) - \lambda_2 h_2(\vec{\theta}), \quad \vec{\lambda} = \begin{pmatrix}
+        \lambda_1 \\
+        \lambda_2
+    \end{pmatrix}
+\end{equation}
+
+we can equivalently formulate the necessary condition 
+as $\vec{\nabla}_\vec{\theta} \mathcal{L}(\vec{\theta}^*, \vec{\lambda}^*) = 0$ 
+with Lagrange multiplier $\vec{\lambda}^* \in \mathbb{R}^2$. With this we have all ingredients 
+to formulate necessary first order conditions for the general case of multiple equality
+and inequality constraints.
+
+\subsection{KKT conditions - necessary conditions for local minima}
+
+The generalization of the previously discussed cases are the Karush-Kuhn-Tucker (KKT) conditions. 
+But before we can formalize them, we need to think about constraint qualifications.
+We are handling the constraint via a linear approximation. We would like this linear
+approximation to correctly represent the feasible search directions, but this might 
+not generally be the case.
+
+% - introduce tangent cone and set of linearized feasible directions
+% - LICQ and intuitive example
+\bluebox{\textbf{LICQ}: At a given $\vec{\theta}$ the linear independence constraint qualifications
+holds if all active constraint gradients, so the gradients of all equality constraints 
+$\vec{\nabla} h_i(\vec{\theta})$ and all active inequality constraints 
+$\vec{\nabla} g_j(\vec{\theta})$ where $g_j(\vec{\theta}) = 0$, are linearly independent.
+If LICQ holds, none of the active constraint gradients can be zero.}
+
+LICQ ensures that the linear approximation to the feasible set correctly respresents it
+(put precisely, that the \textit{set of linearized feasible directions} equals the
+\textit{tangent cone}, see Lemma 12.2 in \cite{Nocedal2006}).
+
+\bluebox{\textbf{KKT conditions}: Consider the objective function $L(\vec{\theta})$
+with equality constraints $h_i(\vec{\theta}) = 0, i \in \mathcal{E}$ and inequality
+constraints $g_j(\vec{\theta}) > 0, j \in \mathcal{I}$.
+
+We can formulate the Lagrangian
+
+\begin{equation}
+    \mathcal{L}(\vec{\theta}, \vec{\lambda}) = L(\vec{\theta}) - \sum_{i\in \mathcal{E}} \lambda_i h_i(\vec{\theta}) - \sum_{j\in \mathcal{I}} \lambda_j h_j(\vec{\theta}), \quad \vec{\lambda} = (\{ \lambda_i \}_{i \in \mathcal{E}} \cup \{ \lambda_j \}_{j \in \mathcal{I}}) 
+\end{equation}
+
+Suppose that $\vec{\theta}^*$ is a local minimum, the functions $L,h_i,g_j$ are continuously differentiable
+and LICQ holds at $\vec{\theta}^*$. Then there exists a Lagrange multiplier vector $\vec{\lambda}^*$ 
+such that the following conditions are satisfied at $(\vec{\theta}^*, \vec{\lambda}^*)$:
+
+\begin{equation}
+    \begin{aligned}
+        \vec{\nabla}_\vec{\theta} \mathcal{L}(\vec{\theta}^*, \vec{\lambda}^*) &= 0, \\
+        h_i(\vec{\theta}^*) &= 0, \quad \text{for all} \, i \in \mathcal{E}, \\
+        g_j(\vec{\theta}^*) &\geq 0, \quad \text{for all} \, j \in \mathcal{I}, \\
+        \lambda_j^* &\geq 0, \quad \text{for all} \, j \in \mathcal{I}, \\
+        \lambda_j^* g_j(\vec{\theta}^*) &= 0, \quad \text{for all} \, j \in \mathcal{I}, \\
+    \end{aligned}
+\end{equation}
+
+}
+
+For a formal proof of the KKT conditions, see Sec. 12.4 in \cite{Nocedal2006}. When LICQ holds,
+the optimal $\vec{\lambda}^*$ is unique.
+
+You may recognize $\lambda_j^* g_j(\vec{\theta}^*) = 0$ as the complementarity condition
+we already discussed in Sec. \ref{sec:ineq_motivation}. For given $\vec{\theta}^*, \vec{\lambda}^*$
+satisfying the KKT conditions, we speak of strict complementarity, when $\lambda_j^* > 0$ for
+every active inequality constraint. For many algorithms, the notion
+of strict complementarity is helpful, as it makes it easier to determine the active 
+inequality constraints.
+
+\subsection{Second order sufficient condition}
+
+In unconstrained optimization, a stationary point ($\vec{\nabla} L(\vec{\theta}) = 0$)
+is a local minimum if (sufficient condition) the Hessian there is positive definite,
+\begin{equation}
+\forall \vec{s} \in \mathbb{R}^p \setminus \{0\}:
+\quad
+\vec{s}^{\mathsf T} \mat{H}_L(\vec{\theta}^*) \vec{s} > 0, 
+\end{equation}
+One can intuitively see this from the second order Taylor expansion
+at the stationary point
+\begin{equation}
+    L(\vec{\theta}^* + \vec{s}) = L(\vec{\theta}^*) + \vec{s}^T \vec{\nabla} L(\vec{\theta}^*) + \vec{s}^{\mathsf T} \mat{H}_L(\vec{\theta}^*) \vec{s} + \mathcal{O}(||\vec{s}||^3) = L(\vec{\theta}^*) + \vec{s}^{\mathsf T} \mat{H}_L(\vec{\theta}^*) \vec{s} + \mathcal{O}(||\vec{s}||^3)
+\end{equation}
+- no matter in what direction $\vec{s}$ we go, to second order, the objective function increases such that 
+we must be in a local minimum.
+
+Constrained optimization differs in that: Not all directions $\vec{s}$ are viable under the constraints
+and $\vec{\nabla} L(\vec{\theta})$ isn't generally zero (this is replaced by the KKT conditions).
+
+We introduce the notion of the critical cone.
+
+\bluebox{\textbf{Critical cone}: The critical cone is the set of directions, which \textit{adhere}
+to the active constraints, those for which the constraint terms in the Lagrangian do not increase
+to first order, namely
+
+\begin{equation}
+    \vec{s} \in \mathcal{C}(\vec{\theta}^*,\vec{\lambda}^*) \equiv \begin{cases}
+        \vec{\nabla} h_i(\vec{\theta}^*)^T \vec{s} = 0, \quad \text{for all} \, i \in \mathcal{E} \\
+        \vec{\nabla} g_j(\vec{\theta}^*)^T \vec{s} = 0, \quad \text{for all} \, j: g_j(\vec{\theta}^*) = 0 \, \text{with} \, \lambda_j^* > 0 \\
+        \vec{\nabla} g_j(\vec{\theta}^*)^T \vec{s} \geq 0, \quad \text{for all} \, j: g_j(\vec{\theta}^*) = 0 \, \text{with} \, \lambda_j^* = 0
+    \end{cases}
+\end{equation}
+
+As $\lambda_j^* = 0$ for all inactive inequality constraints by the complementarity condition, 
+$\vec{\nabla}_\vec{\theta} \mathcal{L}(\vec{\theta}^*, \vec{\lambda}^*) = 0$ leads to
+
+\begin{equation}
+    \vec{s} \in \mathcal{C}(\vec{\theta}^*,\vec{\lambda}^*) \implies \vec{s}^T \vec{\nabla} L(\vec{\theta}^*) = 0
+\end{equation}
+
+i.e. the \textbf{critical cone are the search direction where second order information decides how
+the objective behaves}.
+}
+
+Where the constraint terms in the Lagrangian do not change to first order, so on the critical
+cone $\mathcal{C}(\vec{\theta}^*,\vec{\lambda}^*)$ as defined, second order information needs
+to decide. This is captured in the following second-order necessary conditions.
+
+\bluebox{\textbf{Second order sufficient conditions:} Suppose that for a feasible 
+point $\vec{\theta}^* \in \mathbb{R}^n$ there is a Lagrange multiplier vector
+$\vec{\lambda}^*$ such that the KKT conditions are satisfied. Suppose that
+\begin{equation}
+    \vec{s}^T \mat{H}_\mathcal{L}(\vec{\theta}^*, \vec{\lambda}^*) \vec{s} > 0, \quad \text{for all} \, \vec{s} \in \mathcal{C}(\vec{\theta}^*,\vec{\lambda}^*) \setminus \{0\}
+\end{equation}
+where $\mat{H}_\mathcal{L}(\vec{\theta}^*, \vec{\lambda}^*)$ is the Hessian of the Lagrangian $\mathcal{L}$ with
+respect to $\vec{\theta}$, then $\vec{x}^*$ is a strict local minimum of the objective $L$.
+}
+
+See Theorem 12.6 in \cite{Nocedal2006} for a formal proof.
+
+% Do more practical version in the exercises?
+
+\subsection{Quadratic programming}
+
+Important special cases of constrained optimization are linear and quadratic programming.\footnote{\textit{Programming}
+here comes from \textit{plan} or \textit{schedule} rather than writing computer code in a specific programming
+language.} In linear programming, the objective and constraint are linear. We will not cover linear
+programming here but refer to Sec. 13 in \cite{Nocedal2006}.
+
+The general quadratic program can be formulated as 
+
+\begin{equation}
+    \begin{aligned}
+        \min_\vec{\theta} L(\vec{\theta}), \quad &L(\vec{\theta}) := \frac{1}{2} \vec{\theta}^T \mat{G} \vec{\theta} + \vec{\theta}^T \vec{k} \\
+        \text{subject to} \quad &h_i(\vec{\theta}) := \vec{a}_i^T \vec{\theta} - b_i = 0, i \in \mathcal{E} \\
+        &g_j(\vec{\theta}) := \vec{a}_j^T \vec{\theta} - b_j \geq 0, j \in \mathcal{I}
+    \end{aligned}
+\end{equation}
+
+where $\mat{G} \in \mathbb{R}^{n \times n}$ is symmetric and $\vec{\theta},\vec{k}, \{\vec{a}_i\} \in \mathbb{R}^n$.
+If $\mat{G}$ is positive semidefinte, the quadratic program is called convex.
+
+\subsubsection{Equality-constrained quadratic programming}
+Let us consider the case where there are only \textbf{equality constraints}. 
+We will see that in this case we can find the global 
+minimum by solving a linear system. We can 
+state the problem as
+
+\begin{equation}
+    \begin{aligned}
+        \min_\vec{\theta} L(\vec{\theta}), \quad &L(\vec{\theta}) := \frac{1}{2} \vec{\theta}^T \mat{G} \vec{\theta} + \vec{\theta}^T \vec{k} \\
+        \text{subject to} \quad &\vec{h}(\vec{\theta}) = \mat{A} \vec{\theta} - \vec{b} = 0
+    \end{aligned}
+\end{equation}
+
+where $\mat{A} \in \mathbb{R}^{m \times n}$, $\theta \in \mathbb{R}^n$, $\vec{b} \in \mathbb{R}^m$. We assume that
+$\mat{A}$ has full row rank.
+
+The Lagrangian is
+
+\begin{equation}
+    \mathcal{L}(\vec{\theta}, \vec{\lambda}) = \frac{1}{2} \vec{\theta}^T \mat{G} \vec{\theta} + \vec{\theta}^T \vec{k} - (\mat{A} \vec{\theta} - \vec{b})^T \vec{\lambda}
+\end{equation}
+
+with gradient
+
+\begin{equation}
+    \vec{\nabla}_\vec{\theta} \mathcal{L}(\vec{\theta},\vec{\lambda}) = \mat{G} \vec{\theta} + \vec{k} - \mat{A}^T \vec{\lambda}
+\end{equation}
+
+We can write the KKT conditions as the linear system
+
+\begin{equation}
+    \left[
+    \begin{matrix}
+        \mat{G} & -\mat{A}^T \\
+        \mat{A} & 0
+    \end{matrix}
+    \right]
+    \left[
+    \begin{matrix}
+        \vec{\theta}^* \\
+        \vec{\lambda}^*
+    \end{matrix}
+    \right] = 
+    \left[
+    \begin{matrix}
+        -\vec{k} \\
+        \vec{b}
+    \end{matrix}
+    \right],
+\end{equation}
+
+which we will call KKT system.
+
+For computations one more commonly uses a different form of this expression, where the matrix is symmetric
+and the solution is a search direction. Let $\vec{\theta} \in \mathbb{R}^n$
+be some estimate of the solution, and $\vec{p} \in \mathbb{R}^n$ the desired step towards the solution, so
+$\vec{\theta} + \vec{p} = \vec{\theta}^*$. Then we can write the linear system as
+
+\begin{equation}
+    \underbrace{
+    \left[
+    \begin{matrix}
+        \mat{G} & \mat{A}^T \\
+        \mat{A} & 0
+    \end{matrix}
+    \right]}_\text{KKT matrix}
+    \left[
+    \begin{matrix}
+        -\vec{p} \\
+        \vec{\lambda}^*
+    \end{matrix}
+    \right] = 
+    \left[
+    \begin{matrix}
+        \vec{k} + \mat{G}\vec{\theta} \\
+        \mat{A}\vec{\theta} - \vec{b}
+    \end{matrix}
+    \right]
+\end{equation}
+
+Let $\mat{Z} \in \mathbb{R}^{n \times (n-m)}$ denote the matrix whose columns are a basis of the null space of
+$\mat{A}$ (the space whose elements $\mat{A}$ maps to zero).
+
+\bluebox{Let $\mat{A}$ have full row rank and assume the reduced-Hessian matrix $\mat{Z}^T \mat{G} \mat{Z}$
+is positive definite. Then $\vec{\theta}^*$ solving the KKT system is the global minimum of our equality-constrained quadratic objective.}
+
+The global minimum $\vec{\theta}^*$ for an equality-constrained quadratic program with positive definite reduced Hessian
+can simply be found via a linear solve. Note that there are specific algorithms suited for the 
+structure of the KKT system (see Sec. 16.2 in \cite{Nocedal2006}).
+
+\subsubsection{Inequality-constrained convex quadratic programs}
+
+Consider we would know which constraints were active
+at the solution vector. Then we could simply solve the equality-constrained problem on the
+active set, treating the active inequality constraints like equality constraints. However, we
+don't know which inequality constraints are in the active set at the solution. Active-set methods
+therefore iteratively update an estimate to the solution and a working set consisting of equality constraints
+and some active inequality constraints.
+
+Consider we start at some feasible estimate $\vec{\theta}_k$. We might initialize the working set $\mathcal{W}$
+with all equality constraints and all inequality constraints active at $\vec{\theta}_k$. Over the course
+of multiple iterations we want to remove unnecessary constraints from the working set and add missing ones.
+
+We start by solving the equality-constrained subproblem on the working set and obtain a vector $\vec{p}$ which would get 
+us to the solution on the working set. This leads to two core challenges.
+First, the step $\vec{p}$ might lead us to violate previously inactive inequality constraints. And second, we now solve
+an equality-constrained problem which will never inactivate inequality constraints (i.e. move to $g(\vec{\theta})>0$),
+but not all inequality constraints might be in the active set at the solution.
+
+Regarding the first challenge, we scale the step
+to $\alpha\vec{p}$ with $\alpha \in [0, 1]$ chosen as large as possible such that we remain on the feasible domain and (if $\alpha < 1$)
+add the constraint which most limited $\alpha$ to our working set. Under linear constraints, 
+$\vec{\theta}_k + \alpha\vec{p}$ still fulfills all constraints, such that the second challenge remains intact. But note, that
+for $\alpha < 1$ we do not move to the solution of the equality-constrained problem and the Lagrange multipliers found do not apply
+(we are not at a solution after all).
+
+Regarding the second challenge, we need a strategy to drop active inequality constraints from the working set. We will do so based 
+on the Lagrange multipliers which are only valid when $\alpha = 1$, or equivalently $\vec{p} = 0$ in the subsequent solve.
+
+Consider $\vec{p} = 0$, then there are two options:
+
+\begin{enumerate}
+    \item all inequality constraints in the working set have a positive Lagrange multiplier, then we have found the solution we are searching for
+    \item there are inequality constraints with negative Lagrange multiplier, then we need to remove an inequality constraint from the working set
+\end{enumerate}
+
+But which inequality constraint should we remove? Consider we remove an inequality constraint with $\lambda_j < 0$ from the
+working set, $\mathcal{W}' = \mathcal{W} \\ \{j\}$. Then the new search direction $\vec{p}'$ is on the feasible side of 
+the constraints $j$. We can see this from writing down the stationary condition ($\vec{\nabla}_\vec{\theta} \mathcal{L} = 0$)
+for $\mathcal{W}$ and $\mathcal{W}'$:
+
+TODO
+
+Dropping one inequality constraint with negative
+Lagrange multiplier from the working set alone still has the new search direction move to the feasible side of this constraint but would enable
+progress on the objective.
+
+
+We therefore typically remove the inequality constraint with most negative Lagrange 
+multiplier from the working set once we have reached $\vec{p} = 0$. When at $\vec{p} = \vec{0}$ no Lagrange multiplier of an inequality
+constraint is negative, we have found our solution.
+
+\subsection{Sequential quadratic programming for solving constrained optimization problems}
+

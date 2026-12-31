@@ -96,7 +96,11 @@
 \usepackage[T1]{fontenc}
 \usepackage{tikz}
 
-\newcommand{\tikzcircle}[2][red,fill=red]{\tikz[baseline=-0.5ex]\draw[#1,radius=#2] (0,0) circle ;}%
+\usetikzlibrary{arrows.meta, decorations.text}
+
+% Colour-blind-safe colours (Okabe--Ito)
+\definecolor{gcol}{RGB}{0,114,178}    % constraint gradient
+\definecolor{Lcol}{RGB}{213,94,0}     % objective gradient
 
 % (\tikzbullet{cluster1}{cluster1}, \tikzbullet{cluster2}{cluster2}, \tikzbullet{cluster3}{cluster3}, \tikzbullet{cluster4}{cluster4}, \tikzbullet{cluster5}{cluster5}, \tikzbullet{cluster6}{cluster6})
 

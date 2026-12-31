@@ -1,8 +1,6 @@
 \section{Unconstrained optimization}
+\label{sec:unconstrained}
 \thispagestyle{plain}
-
-% TODO: discuss fundamentals of line search vs trust region here too
-\textcolor{red}{TODO: Discuss the fundamentals of line search and trust region here; Quasi-Newton methods.}
 
 In optimization, for a function $L: \mathbb{R}^p \rightarrow \mathbb{R}$ we want 
 to find $\vec{\theta}^* = \argmin_{\vec{\theta}} L(\vec{\theta})$.
@@ -48,17 +46,17 @@ $\vec{\theta}$ in the neighborhood.}
 
 Let us repeat two important results from analysis \citep[Theorem 2.4 and 2.5]{wright99}.
 
-\bluebox{\textbf{Sufficient conditions for local minimizers:}
+\bluebox{\textbf{Necessary and sufficient conditions for local minimizers:}
 Suppose $\vec{\theta}^*$ is a stationary point of
 $L: \mathbb{R}^p \rightarrow \mathbb{R}$, i.e.
-$\vec{\nabla}L(\vec{\theta}^*) = \vec{0}$, and the Hessian
+$\vec{\nabla}L(\vec{\theta}^*) = \vec{0}$, the \textbf{necessary condition}, and the Hessian
 \begin{equation}
     \mat{H}_L(\vec{\theta}^*)
     =
     \left[ \frac{\partial^2 L}{\partial \theta_i \partial \theta_j} \right]_{i,j=1}^{p}
     \in \mathbb{R}^{p \times p}
 \end{equation}
-is positive definite, i.e.
+is positive definite, the \textbf{sufficient condition}, i.e.
 \begin{equation}
 \forall \vec{v} \in \mathbb{R}^p \setminus \{0\}:
 \quad
