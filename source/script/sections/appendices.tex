@@ -19,7 +19,7 @@ Hölder $p$-norms form an important class of norms given by
     ||\vec{x}||_p = \left(\sum_{i=1}^{n} |x_i|^p\right)^{1/p}, \quad p \geq 1
 \end{equation}
 
-e.g. the Manhattan norm $||\vec{x}||_1$, the Euclidian norm $||\vec{x}||_2$ or the
+e.g. the Manhattan norm $||\vec{x}||_1$, the Euclidean norm $||\vec{x}||_2$ or the
 $\infty$-norm $||\vec{x}||_\infty = \lim_{p \to \infty} ||\vec{x}||_p = \max_{1 \leq i \leq n} |x_i|$.
 
 Similarly, \textbf{matrix norms} are 
@@ -28,7 +28,7 @@ nonnegativity, homogeneity and the triangle inequality. A vector norm on $\mathb
 induces a corresponding subordinate matrix norm on $\mathbb{C}^{m\times n}$ with
 
 \begin{equation}
-    \|\mat{A}\| = \displaystyle\max_{\vec{x}\ne0} \frac{ \|\mat{A}\vec{x}\| }{ \|\vec{x}\| }, 
+    \|\mat{A}\| = \max_{\vec{x}\ne0} \frac{ \|\mat{A}\vec{x}\| }{ \|\vec{x}\| }
 \end{equation}
 
 for instance
@@ -41,7 +41,7 @@ for instance
     \end{aligned}
 \end{equation}
 
-\subsection{Repetition on gradients}
+\subsection{Recap of gradients}
 \label{app:gradients}
 
 The \textbf{directional derivative} of a function
@@ -52,11 +52,11 @@ $\vec{w}$ in direction $\vec{v}$ is given by
     \partial f(\vec{w}) [\vec{v}] := \lim_{\delta \to 0} \frac{f(\vec{w} + \delta \vec{v}) - f(\vec{w})}{\delta}
 \end{equation}
 
-$f$ is \textbf{(Frechet) differentiable} at $\vec{w}$, if
+$f$ is \textbf{(Fréchet) differentiable} at $\vec{w}$, if
 $\partial f(\vec{w}) [\vec{v}]$ is
 \begin{itemize}
     \item defined along any direction
-    \item linear in any direction $\vec{v}$
+    \item linear in $\vec{v}$
     \item and if
     \begin{equation}
         \lim_{||\vec{v}||_2 \to 0} \frac{|f(\vec{w} + \vec{v}) - f(\vec{w}) - \partial f(\vec{w}) [\vec{v}]|}{||\vec{v}||_2} = 0
@@ -93,8 +93,8 @@ Let us ignore pivoting for now. We will
 \begin{enumerate}
     \item rewrite Gauss elimination in matrix form
     \item see that Gauss elimination implicitly performs
-    a matrix factorization $\mat{A} = \mat{L} \mat{U}$ with $L$ lower-diagonal
-    and $U$ upper diagonal
+    a matrix factorization $\mat{A} = \mat{L} \mat{U}$ with $\mat{L}$ lower triangular
+    and $\mat{U}$ upper triangular
 \end{enumerate}
 
 
@@ -103,7 +103,7 @@ Let us ignore pivoting for now. We will
 Once we have a factorization of the form $\mat{A} = \mat{L} \mat{U}$, we can solve 
 for any right-hand side $\vec{b}$ in $\mat{A}\vec{x} = \vec{b}$ based on
 \begin{equation}
-    \mat{A} \vec{x} = \mat{L} \mat{R} \vec{x} \quad \leftrightarrow \quad \mat{L} \vec{y} = \vec{b}, \quad \mat{R} \vec{x} = \vec{y}
+    \mat{A} \vec{x} = \mat{L} \mat{R} \vec{x} = \vec{b} \quad \iff \quad \mat{L} \vec{y} = \vec{b}, \quad \mat{R} \vec{x} = \vec{y}
 \end{equation}
 so by solving two triangular systems.
 
@@ -119,7 +119,7 @@ so by solving two triangular systems.
         \end{array}\right)=\left(\begin{array}{l}
         b_1 \\
         \vec{b}_*
-        \end{array}\right) \Rightarrow l_{11} y_1=b_1, \quad \vec{L}_{* 1} y_1+\mat{L}_{* *} \vec{y}_*=b_*
+        \end{array}\right) \Rightarrow l_{11} y_1=b_1, \quad \vec{L}_{* 1} y_1+\mat{L}_{* *} \vec{y}_*=\vec{b}_*
     \end{equation}
     from which we can solve for $y_1 = \frac{b_1}{l_{11}}$. We can then construct a new triangular
     system for $\vec{y}_*$
@@ -131,7 +131,7 @@ so by solving two triangular systems.
         y_i=\frac{1}{l_{i i}}\left(b_i-\sum_{k=1}^{i-1} l_{i k} y_k\right)
     \end{equation}
     taking $\mathcal{O}(N^2)$ operations.
-    \item (\textcolor{blue1}{Backward substitution}) Then $\mat{R} \vec{x} = \vec{y}$ for $\vec{x}$. The logic is the same as for forward substitution, 
+    \item (\textcolor{blue1}{Backward substitution}) Then solve $\mat{R} \vec{x} = \vec{y}$ for $\vec{x}$. The logic is the same as for forward substitution, 
     but bottom-up. We can write the system as
     \begin{equation}
         \left(\begin{array}{ll}
@@ -139,7 +139,7 @@ so by solving two triangular systems.
         & r_{n n}
         \end{array}\right)\left(\begin{array}{l}
         \vec{x}_* \\
-        x_1
+        x_n
         \end{array}\right)=\left(\begin{array}{l}
         \vec{y}_* \\
         y_n
@@ -147,7 +147,7 @@ so by solving two triangular systems.
     \end{equation}
     yielding the explicit formula
     \begin{equation}
-        a_i=\frac{1}{r_{i i}}\left(y_i-\sum_{k=i+1}^N r_{i k} a_k\right)
+        x_i=\frac{1}{r_{i i}}\left(y_i-\sum_{k=i+1}^N r_{i k} x_k\right)
     \end{equation}
     also taking $\mathcal{O}(N^2)$ operations.
 \end{enumerate}
@@ -291,7 +291,7 @@ The corresponding matrix notation is
 
 \subsubsection{From Gauss elimination in matrix form to LU factorization}
 
-Gauss elimination results in an upper diagonal matrix
+Gauss elimination results in an upper triangular matrix
 
 \begin{equation}
     \mat{U} := \mat{A}^{(n)} = \mat{M}_{n-1} \dots \mat{M}_{2} \mat{M}_{1} \mat{A}
@@ -323,9 +323,9 @@ This naturally leads to the matrix factorization
     \end{aligned}
 \end{equation}
 
-where $L$ is lower diagonal.
+where $\mat{L}$ is lower triangular.
 
-\bluebox{\textbf{Gauss elimination implicitly performs a factorization $\mat{A} = \mat{L} \mat{U}$ with $\mat{L}$ lower diagonal and $\mat{U}$ upper diagonal.}}
+\bluebox{\textbf{Gauss elimination implicitly performs a factorization $\mat{A} = \mat{L} \mat{U}$ with $\mat{L}$ lower triangular and $\mat{U}$ upper triangular.}}
 
 \subsubsection{Calculating the LU-decomposition in $\mathcal{O}(N^3)$}
 From
@@ -372,15 +372,15 @@ see code \ref{code:lu_decomposition}.
 
 \subsection{When does the LU factorization exist? \skipthis}
 
-A unique LU factorization exists of $\mat{A} \in \mathbb{R}^{n \times n}$ if and only if
+A unique LU factorization of $\mat{A} \in \mathbb{R}^{n \times n}$ exists if and only if
 $\mat{A}_k := \mat{A}(1:k,1:k)$ is nonsingular for $k=1,...,n-1$. Otherwise
-an LU factorization may still exist but if so not unique. See \cite[Theorem 9.2]{higham02} for a proof.
+an LU factorization may still exist, but if so it is not unique. See \cite[Theorem 9.2]{higham02} for a proof.
 
 \subsection{Iterative methods}
 \label{app:iterative_methods}
 
-\subsubsection{Jacobi iteration | a splitting method}
-\bluebox{\textbf{Aim:} We want quicker than $\mathcal{O}(N^3)$, approximate solutions to linear systems.}
+\subsubsection{Jacobi iteration --- a splitting method}
+\bluebox{\textbf{Aim:} We want approximate solutions to linear systems faster than $\mathcal{O}(N^3)$.}
 
 Consider the linear system
 \begin{equation}
@@ -389,15 +389,15 @@ Consider the linear system
 For Jacobi iteration, we start with the trivial decomposition
 \begin{equation}
     \begin{gathered}
-        \mat{A} = \mat{D} - (\mat{L} + \mat{U}), \quad \text{diagonal part } \mat{D}, \quad \text{negative left-below-diagonal part} \mat{L} \\
-        \text{negative right-above-diagonal part} \mat{U}
+        \mat{A} = \mat{D} - (\mat{L} + \mat{U}), \quad \text{diagonal part } \mat{D}, \quad \text{negative left-below-diagonal part } \mat{L} \\
+        \text{negative right-above-diagonal part } \mat{U}
     \end{gathered}
 \end{equation}
 so
 \begin{equation}
     \mat{A}\vec{x} = \left[ \mat{D} - (\mat{L} + \mat{U}) \right] \vec{x} = \vec{b} \quad \rightarrow \quad \vec{x} = \mat{D}^{-1} \vec{b} + \mat{D}^{-1} (\mat{L} + \mat{U}) \vec{x}
 \end{equation}
-so $\vec{x}$ is a fixed point of the RHS, leading to fixed-point, here \textcolor{blue1}{Jacobi iteration}
+so $\vec{x}$ is a fixed point of the RHS, leading to a fixed-point iteration, here the \textcolor{blue1}{Jacobi iteration}
 \begin{equation}
     \boxed{\vec{x}^{(n+1)} = \mat{D}^{-1} \vec{b} + \mat{D}^{-1} (\mat{L} + \mat{U}) \vec{x}^{(n)}, \quad (\mat{D}^{-1})_{ii} = \frac{1}{A_{ii}}}
 \end{equation}
@@ -408,7 +408,7 @@ matrix
 \begin{equation}
     \mat{M} := \mat{D}^{-1} (\mat{L} + \mat{U})
 \end{equation}
-are smaller than one.
+are smaller than one in absolute value.
 \begin{equation}
     \text{spectral radius } \rho_s(\mat{M}) \equiv \max_i{|\lambda_i|} < 1
 \end{equation}
@@ -417,7 +417,7 @@ are smaller than one.
 Consider the error at step $n+1$
 \begin{equation}
     \begin{gathered}
-        \vec{e}^{(n+1)} = \vec{x}_{\text{exact}} - \vec{x}^{(n+1)} \underbrace{=}_{\text{Jacobi-Iteration}} \vec{x}_{\text{exact}} - \left( \mat{D}^{-1} \vec{b} + \mat{M} \vec{x}^{(n)} \right) \\
+        \vec{e}^{(n+1)} = \vec{x}_{\text{exact}} - \vec{x}^{(n+1)} \underbrace{=}_{\text{Jacobi iteration}} \vec{x}_{\text{exact}} - \left( \mat{D}^{-1} \vec{b} + \mat{M} \vec{x}^{(n)} \right) \\
     \underbrace{=}_{\vec{x}_{\text{exact}} = \mat{D}^{-1}\vec{b}+\mat{M}\vec{x}_{\text{exact}}} \mat{M} (\vec{x}_{\text{exact}} - \vec{x}^{(n)}) = \mat{M} \vec{e}^{(n)}
     \end{gathered}
 \end{equation}
@@ -438,11 +438,11 @@ Consider
 \end{equation}
 then
 \begin{equation}
-    \mat{D} = \begin{pmatrix} 10 & 0 & 0 \\ 0 & 10 & 0 \\ 0 & 0 & 5 \end{pmatrix}, \quad \mat{L} = \begin{pmatrix} 0 & 0 & 0 \\ 5 & 0 & 0 \\ 0 & 5 & 0 \end{pmatrix}, \quad \mat{R} = \begin{pmatrix} 0 & 5 & 0 \\ 0 & 0 & 5 \\ 0 & 0 & 0 \end{pmatrix}
+    \mat{D} = \begin{pmatrix} 10 & 0 & 0 \\ 0 & 10 & 0 \\ 0 & 0 & 5 \end{pmatrix}, \quad \mat{L} = \begin{pmatrix} 0 & 0 & 0 \\ 5 & 0 & 0 \\ 0 & 5 & 0 \end{pmatrix}, \quad \mat{U} = \begin{pmatrix} 0 & 5 & 0 \\ 0 & 0 & 5 \\ 0 & 0 & 0 \end{pmatrix}
 \end{equation}
 so
 \begin{equation}
-    \vec{x}^{(0)} = \left( \begin{array}{c} 0 \\ 0 \\ 0 \end{array} \right) \quad \rightarrow \quad \vec{x}^{(1)} = \left( \begin{array}{c} \frac{1}{10} b_0 + \frac{1}{10}\cdot 5 x^{(0)}_2 \\ \frac{1}{10} b_1 + \frac{1}{10}\cdot \left( 5 x^{(0)}_1 + 5 x^{(0)}_3 \right) \\ \frac{1}{5} b_1 + \frac{1}{5} \cdot 5 x^{0}_2 \end{array} \right)
+    \vec{x}^{(0)} = \left( \begin{array}{c} 0 \\ 0 \\ 0 \end{array} \right) \quad \rightarrow \quad \vec{x}^{(1)} = \left( \begin{array}{c} \frac{1}{10} b_1 + \frac{1}{10}\cdot 5 x^{(0)}_2 \\ \frac{1}{10} b_2 + \frac{1}{10}\cdot \left( 5 x^{(0)}_1 + 5 x^{(0)}_3 \right) \\ \frac{1}{5} b_3 + \frac{1}{5} \cdot 5 x^{(0)}_2 \end{array} \right)
 \end{equation}
 
 For Gauss-Seidel iteration, refer to Section \ref{app:gauss_seidel}.
@@ -451,21 +451,21 @@ For Krylov subspace methods, refer to Section \ref{app:krylov}.
 \subsubsection{Gauss-Seidel iteration, a better splitting method\skipthis}
 \label{app:gauss_seidel}
 
-\idea{In each step $\vec{x}^{(n)} \rightarrow \vec{x}^{(n + 1)}$ ($\vec{x} \in \mathbb{R}^N$)
-consists of $N$ scalar updates. If we do these $N$ scalar updates iteratively (not in parallel)
+\idea{Each step $\vec{x}^{(n)} \rightarrow \vec{x}^{(n + 1)}$ ($\vec{x} \in \mathbb{R}^N$)
+consists of $N$ scalar updates. If we do these $N$ scalar updates sequentially (not in parallel)
 we can use the results from previous updates.}
 \subsubsubsection{Motivational Example}
 For instance in the example above
 \begin{equation}
-    \vec{x}^{(0)} = \left( \begin{array}{c} 0 \\ 0 \\ 0 \end{array} \right) \quad \rightarrow \quad \vec{x}^{(1)} = \left( \begin{array}{c} \frac{1}{10} b_0 + \frac{1}{10}\cdot 5 x^{(0)}_2 \\ \frac{1}{10} b_1 + \frac{1}{10}\cdot \left( 5 x^{(1)}_1 + 5 x^{(0)}_3 \right) \\ \frac{1}{5} b_1 + \frac{1}{5} \cdot 5 x^{1}_2 \end{array} \right)
+    \vec{x}^{(0)} = \left( \begin{array}{c} 0 \\ 0 \\ 0 \end{array} \right) \quad \rightarrow \quad \vec{x}^{(1)} = \left( \begin{array}{c} \frac{1}{10} b_1 + \frac{1}{10}\cdot 5 x^{(0)}_2 \\ \frac{1}{10} b_2 + \frac{1}{10}\cdot \left( 5 x^{(1)}_1 + 5 x^{(0)}_3 \right) \\ \frac{1}{5} b_3 + \frac{1}{5} \cdot 5 x^{(1)}_2 \end{array} \right)
 \end{equation}
 
 \subsubsubsection{Gauss-Seidel update}
-Let us devise a different fix-point equation
+Let us devise a different fixed-point equation
 \begin{equation}
     (\mat{D}-\mat{L}) \vec{x} = \mat{U} \vec{x} + \vec{b} \rightarrow \vec{x} = (\mat{D}- \mat{L})^{-1} \mat{U} \vec{x} + (\mat{D} - \mat{L})^{-1} \vec{b}
 \end{equation}
-from which we follow the fix-point iteration
+from which we obtain the fixed-point iteration
 \begin{equation}
     \vec{x}^{(n+1)} = (\mat{D} - \mat{L})^{-1} \mat{U} \vec{x}^{(n)} + (\mat{D} - \mat{L})^{-1} \vec{b}
 \end{equation}
@@ -474,26 +474,26 @@ Therefore, multiply with $(\mat{D} - \mat{L})$.
 \begin{equation}
     (\mat{D} - \mat{L}) \vec{x}^{(n+1)} = \mat{U} \vec{x}^{(n)} + \vec{b} \quad \rightarrow \quad \vec{x}^{(n+1)} = \mat{D}^{-1} \mat{L} \vec{x}^{(n+1)} + \mat{D}^{-1} \mat{U} \vec{x}^{(n)} + \mat{D}^{-1} \vec{b}
 \end{equation}
-\yellowbox{\textbf{But isn't this implicit now with $\vec{x}^{(n+1)}$ on both sides?}: $\mat{L}$ is a lower diagonal matrix (diagonal and everything above zero), so in $\mat{L} \vec{x}^{(n+1)}$ we always only need values we have already calculated if we solve consecutively ($\rightarrow$ \textcolor{red1}{problem for parallelization}).
-This is illustrated in fig. \ref{fig:lower_sel}.}
+\yellowbox{\textbf{But isn't this implicit now with $\vec{x}^{(n+1)}$ on both sides?}: $\mat{L}$ is a strictly lower triangular matrix (diagonal and everything above zero), so in $\mat{L} \vec{x}^{(n+1)}$ we always only need values we have already calculated if we solve consecutively ($\rightarrow$ \textcolor{red1}{problem for parallelization}).
+This is illustrated in Fig. \ref{fig:lower_sel}.}
 
 \begin{figure}[H]
     \centering
     \includesvg[width=0.5\textwidth]{figures/lower_sel.svg}
-    \caption{As of $\mat{L} \vec{x}^{(n+1)}$ to calculate $x^{(n+1)}_i$ we only need $x^{(n+1)}_0, \dots, x^{(n+1)}_{i-1}$ which we have already calculated.}
+    \caption{Because of $\mat{L} \vec{x}^{(n+1)}$, to calculate $x^{(n+1)}_i$ we only need $x^{(n+1)}_1, \dots, x^{(n+1)}_{i-1}$ which we have already calculated.}
     \label{fig:lower_sel}
 \end{figure}
 
 \greenbox{\textbf{Advantage of Gauss-Seidel: } Convergence is sped up (often by a factor of 2) compared to Jacobi iteration. Convergence is guaranteed if $\mat{A}$ is strictly diagonally dominant $\left|A_{i i}\right| > \sum_{j \neq i}\left|A_{i j}\right| \quad \forall i$ or symmetric and positive definite.}
 
-\subsubsection{Krylow subspace methods}
+\subsubsection{Krylov subspace methods}
 \label{app:krylov}
 Our aim still is to solve a linear system $\mat{A}\vec{x} = \vec{b}$.
 
 \problem{LU-decomposition has cubic runtime ($\sim \frac{2}{3} n^3$) and the previously discussed iterative methods might
-also not always be optimal or straight infeasible if $\mat{A}$ cannot be stored explicitly.}
+also not always be optimal or outright infeasible if $\mat{A}$ cannot be stored explicitly.}
 
-\subsubsubsection{Motivation for the need of Krylow subspace methods in the context of non-linear root-finding of big systems\skipthis}
+\subsubsubsection{Motivation for the need of Krylov subspace methods in the context of non-linear root-finding of big systems\skipthis}
 Consider a non-linear equation
 \begin{equation}
     \vec{0} = \vec{g}(\vec{\xi})
@@ -506,9 +506,9 @@ step can be formulated as such a root finding problem.
         \rightarrow \quad \text{root-finding-problem } \vec{0}=\mathcolor{green1}{\vec{y}^{(n+1)}}-\vec{y}^{(n)}-\Delta t \vec{f}\left(\mathcolor{green1}{\vec{y}^{(n+1)}}\right)=: \vec{g}(\mathcolor{green1}{\vec{\xi}})
     \end{gathered}
 \end{equation}}
-A common root-finding approach is Newton-Iteration\footnote{Which has quadratic convergence - as the method converges on the root, the difference between the root and the approximation is squared in each step.}
+A common root-finding approach is Newton iteration\footnote{Which has quadratic convergence - as the method converges on the root, the difference between the root and the approximation is squared in each step.}
 \begin{equation}
-    \vec{\xi}_{k+1} = \vec{\xi}_{k} - \mat{J}_{\vec{g}}^{-1} (\vec{\xi}_k) \vec{g}(\vec{\xi}_k), \quad \text{Jacobian } \mat{J}_g
+    \vec{\xi}_{k+1} = \vec{\xi}_{k} - \mat{J}_{\vec{g}}^{-1} (\vec{\xi}_k) \vec{g}(\vec{\xi}_k), \quad \text{Jacobian } \mat{J}_{\vec{g}}
 \end{equation}
 where at the lowest level we have to solve the linear equation
 \begin{equation}
@@ -517,25 +517,25 @@ where at the lowest level we have to solve the linear equation
 for $\mathcolor{green1}{\vec{a}}$.
 \problem{But what if the resulting Jacobian is too large to be stored?}
 \idea{A directional derivative (a Jacobian vector product\footnote{\begin{equation}\begin{gathered}
-    \mat{J} \vec{v}=(\vec{\nabla} \cdot \vec{g}) \vec{v}=\lim _{h \rightarrow 0} \frac{g(\vec{x}+\vec{v} h)-g(\vec{x})}{h} \\
-    \left(\text{as } (\mat{J} \vec{v})_i=\sum_{j=1}^n\left(\mat{J}_g\right)_{i j} v_j=\sum_{j=1}^n \frac{\partial g_i}{\partial x_j} v_j=((\vec{\nabla} \cdot \vec{g}) \vec{v})_i\right)
-    \end{gathered}\end{equation}}) can be calculated in one (forward) automatic differentiation pass - cheaply and storage efficient. So what if
+    \mat{J} \vec{v}=(\vec{v} \cdot \vec{\nabla}) \vec{g}=\lim _{h \rightarrow 0} \frac{\vec{g}(\vec{x}+\vec{v} h)-\vec{g}(\vec{x})}{h} \\
+    \left(\text{as } (\mat{J} \vec{v})_i=\sum_{j=1}^n\left(\mat{J}_g\right)_{i j} v_j=\sum_{j=1}^n \frac{\partial g_i}{\partial x_j} v_j=((\vec{v} \cdot \vec{\nabla}) \vec{g})_i\right)
+    \end{gathered}\end{equation}}) can be calculated in one (forward) automatic differentiation pass - cheaply and storage-efficiently. So what if
 we could solve $\mat{J}\vec{a} = \vec{b}$ only based on Jacobian vector products?}
 
-\subsubsubsection{Motivation | solving a system of linear equations using a gradient method}
-Consider $\mat{A} \in \mathbb{R}^{N \times N}$ symmetric ($\mat{A}^T = \mat{A}$) and positive definite, so $\vec{x}^T \mat{A} \vec{x} > 0 \forall \vec{x}\in \mathbb{K}^N \setminus \{\vec{0}\}$ (only positive eigenvalues).
+\subsubsubsection{Motivation --- solving a system of linear equations using a gradient method}
+Consider $\mat{A} \in \mathbb{R}^{N \times N}$ symmetric ($\mat{A}^T = \mat{A}$) and positive definite, so $\vec{x}^T \mat{A} \vec{x} > 0 \forall \vec{x}\in \mathbb{R}^N \setminus \{\vec{0}\}$ (only positive eigenvalues).
 Then the following holds
 \begin{equation}
-    \mat{A}\vec{x} = \vec{b} \leftrightarrow \text{quadratic form } f(x) := \frac{1}{2} \vec{x}^T \mat{A} \vec{x} - \vec{x}^T \vec{b} \text{ is minimal}
+    \mat{A}\vec{x} = \vec{b} \leftrightarrow \text{quadratic form } f(\vec{x}) := \frac{1}{2} \vec{x}^T \mat{A} \vec{x} - \vec{x}^T \vec{b} \text{ is minimal}
 \end{equation}
 (intuitively as the quadratic form for a positive definite matrix is parabolic) where we can now apply standard gradient descent (\textbf{steepest descent method})
 \begin{equation}
-    \vec{x}^{(n+1)} = \vec{x}^{(n)} + \alpha^{(n)} \vec{p}^{(n)}, \quad \vec{p}^{(n)} = - \vec{\nabla} f(x^{(n)}) = - (\vec{b} - \mat{A} \vec{x}^{(n)})
+    \vec{x}^{(n+1)} = \vec{x}^{(n)} + \alpha^{(n)} \vec{p}^{(n)}, \quad \vec{p}^{(n)} = - \vec{\nabla} f(\vec{x}^{(n)}) = \vec{b} - \mat{A} \vec{x}^{(n)}
 \end{equation}
-so we take steps along the steepest descent with some \textit{learning rate } $\alpha^{(n)}$
+so we take steps along the steepest descent with some \textit{step size} $\alpha^{(n)}$.
 
-\note{Quadratic forms for different kinds of matrices are illustrated in Fig. \ref{fig:quad_form}. For an indifinite matrix
-the steepest descent method or the later-introduces conjugate gradient method will fail, because the solution is a saddle point.
+\note{Quadratic forms for different kinds of matrices are illustrated in Fig. \ref{fig:quad_form}. For an indefinite matrix
+the steepest descent method or the later-introduced conjugate gradient method will fail, because the solution is a saddle point.
 For the more general case of even non-symmetric matrices, GMRES can be used.}
 
 \begin{figure}[H]
@@ -570,11 +570,11 @@ steepest descent becomes, see Fig. \ref{fig:steepest_descent}.}
 \subsubsubsection{Krylov subspace and construction of iterative methods for solving $\mat{A}\vec{x} = \vec{b}$}
 \greenbox{Consider the simple fixed-point iteration
 \begin{equation}
-    (\mat{A}+\mat{1}-\mat{1})\vec{x} = b \rightarrow \vec{x}^{(n+1)} = (\mat{1}-\mat{A})x^{(n)} + \vec{b}
+    (\mat{A}+\mat{1}-\mat{1})\vec{x} = \vec{b} \rightarrow \vec{x}^{(n+1)} = (\mat{1}-\mat{A})\vec{x}^{(n)} + \vec{b}
 \end{equation}
-then for $x^{(0)} = \vec{b}$
+then for $\vec{x}^{(0)} = \vec{b}$
 \begin{equation}
-    \vec{x}^{(1)} = 2\vec{b}-\mat{A}b, \quad \vec{x}^{(2)} = 3\vec{b}-3\mat{A}\vec{b}+\mat{A}^2\vec{b},\quad \dots
+    \vec{x}^{(1)} = 2\vec{b}-\mat{A}\vec{b}, \quad \vec{x}^{(2)} = 3\vec{b}-3\mat{A}\vec{b}+\mat{A}^2\vec{b},\quad \dots
 \end{equation}
 - it is only based on simple matrix vector products.
 }
@@ -584,12 +584,12 @@ The Krylov subspace of order $r$ is based on
 \end{equation}
 forming a linear vector space
 \begin{equation}
-    \mathcal{K}_r := \mathcal{K}_r(\mat{A},\vec{b}) = \text{span} {(\vec{b}, \mat{A}\vec{b}, \mat{A}^2\vec{b}, \dots, \mat{A}^{r-1}\vec{b})}
+    \mathcal{K}_r := \mathcal{K}_r(\mat{A},\vec{b}) = \operatorname{span} {(\vec{b}, \mat{A}\vec{b}, \mat{A}^2\vec{b}, \dots, \mat{A}^{r-1}\vec{b})}
 \end{equation}
 note that
 \begin{itemize}
     \item $\mat{A}^i \vec{b}$ can be calculated by $i$ matrix-vector products (very efficient)
-    \item $\mat{A}^i \vec{b}$ are linearly independent for each $i < N$, the dimension of $\mathcal{K}_r$ increases with $r$ up to $N$, the dimension of $\mat{A}$
+    \item $\mat{A}^i \vec{b}$ are generically linearly independent for $i < N$, the dimension of $\mathcal{K}_r$ increases with $r$ up to $N$, the dimension of $\mat{A}$
 \end{itemize}
 How can we smartly (smarter than in the simple scheme above) choose $\vec{x}^{(n)} \in \mathcal{K}_n$ in an iterative scheme for solving $\mat{A}\vec{x} = \vec{b}$?
 \begin{itemize}
@@ -598,7 +598,7 @@ How can we smartly (smarter than in the simple scheme above) choose $\vec{x}^{(n
     \item ...
 \end{itemize}
 \note{The best basis for the Krylov subspace $\mathcal{K}_r$ is orthonormal and can be computed using Arnoldi's method (essentially Gram-Schmidt).
-Since $\vec{r}^{(n)} \perp \mathcal{K}_n$ it will be a scaled version of the last orthonormal base vector, one needs to get from $\mathcal{K}_n$ to $\mathcal{K}_{n+1}$}
+Since $\vec{r}^{(n)} \perp \mathcal{K}_n$ it will be a scaled version of the last orthonormal base vector, one needs to get from $\mathcal{K}_n$ to $\mathcal{K}_{n+1}$.}
 
 \subsubsubsection{Conjugate gradients method}
 The sequence
@@ -607,11 +607,11 @@ The sequence
 \end{equation}
 with (without proof)
 \begin{equation}
-    \vec{p}^{(n)}=\vec{r}^{(n)}+\frac{\vec{r}^{(n)} \cdot \vec{r}^{(n)}}{\vec{r}^{(n-1)} \vec{r}^{(n-1)}} \vec{p}^{(n-1)}
+    \vec{p}^{(n)}=\vec{r}^{(n)}+\frac{\vec{r}^{(n)} \cdot \vec{r}^{(n)}}{\vec{r}^{(n-1)} \cdot \vec{r}^{(n-1)}} \vec{p}^{(n-1)}
 \end{equation}
-and \textit{learning rate}\footnote{This follows simply from $\left. \partial_x f \right|_{\vec{x}^{(n)} + \alpha^{(n)}\vec{p}^{(n)}} \underset{!}{=} 0$, where $f$ is the quadratic form of $\mat{A}\vec{x} = \vec{b}$.}
+and \textit{step size}\footnote{This follows simply from $\partial_{\alpha^{(n)}} f\left(\vec{x}^{(n)} + \alpha^{(n)}\vec{p}^{(n)}\right) \overset{!}{=} 0$, where $f$ is the quadratic form of $\mat{A}\vec{x} = \vec{b}$.}
 \begin{equation}
-    \alpha^{(n)} = -\frac{\left(\vec{p}^{(n)} \right)^T \vec{r}^{(n)}}{\left(\vec{p}^{(n)} \right)^T \mat{A} \vec{p}^{(n)}}
+    \alpha^{(n)} = \frac{\left(\vec{p}^{(n)} \right)^T \vec{r}^{(n)}}{\left(\vec{p}^{(n)} \right)^T \mat{A} \vec{p}^{(n)}}
 \end{equation}
 solves $\mat{A}\vec{x} = \vec{b}, \mat{A} \in \mathbb{R}^{N \times N}$, $\mat{A}$ symmetric
 and positive definite, in at most $N$ steps, so $\vec{r}^{(N)} = \vec{0}$ (here stated without proof).
@@ -619,6 +619,6 @@ and positive definite, in at most $N$ steps, so $\vec{r}^{(N)} = \vec{0}$ (here 
 The directions taken are constructed so that
 \begin{itemize}
     \item the residuals are orthogonal, $\vec{r}^{(i)} \cdot \vec{r}^{(j)} = 0$ for $i \ne j$
-    \item the step-directions are conjugate, $\left(\vec{p}^{(j)} \right)^T \mat{A} \vec{p}^{(j)} = 0$ for $i \ne j$
-    \item the residuals and step-directions are mutually orthogonal, $\vec{p}^{(i)} \cdot \vec{r}^{(j)} = 0$ for $i \ne j$
+    \item the step-directions are conjugate, $\left(\vec{p}^{(i)} \right)^T \mat{A} \vec{p}^{(j)} = 0$ for $i \ne j$
+    \item the residuals and step-directions are mutually orthogonal, $\vec{p}^{(i)} \cdot \vec{r}^{(j)} = 0$ for $i < j$
 \end{itemize}
