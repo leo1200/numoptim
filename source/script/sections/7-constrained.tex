@@ -604,15 +604,17 @@ the constraint $j$. We can see this from writing down the stationarity condition
 for $\mathcal{W}$ and $\mathcal{W}'$ (as $\vec{p}=0$, $\vec{\theta}_k$ is already stationary) as well as the equality constraint:
 
 \begin{equation}
-    \begin{rcases}
+    \begin{gathered}
+          \begin{rcases}
         \vec{\nabla} L(\vec{\theta}_k) = \mat{G} \vec{\theta}_k + \vec{k} = \sum_{i \in \mathcal{W}} \lambda_i \vec{a}_i, \\
         \vec{\nabla} L(\vec{\theta}_k + \vec{p}') = \mat{G} (\vec{\theta}_k + \vec{p}') + \vec{k} = \sum_{i \in \mathcal{W} \setminus \{j\}} \lambda_i' \vec{a}_i, \\
         \vec{p}'^T \vec{a}_i = 0, \quad i \in \mathcal{W} \setminus \{j\}
-    \end{rcases} \implies 
+    \end{rcases} \\ \implies 
     \begin{cases}
         \vec{p}'^T \mat{G} \vec{p}' = -\vec{p}'^T \lambda_j \vec{a}_j \implies \vec{p}'^T \vec{a}_j = \frac{\vec{p}'^T \mat{G} \vec{p}'}{-\lambda_j} \\
         \vec{p}'^T \vec{\nabla} L(\vec{\theta}_k) = \lambda_j \vec{p}'^T \vec{a}_j
-    \end{cases}
+    \end{cases}  
+    \end{gathered}
 \end{equation}
 
 As $\lambda_j < 0$ and $\mat{G}$ is positive semidefinite by assumption (the quadratic program is convex), $\vec{p}'^T \vec{a}_j \geq 0$ so we remain on the feasible side of the constraint.
