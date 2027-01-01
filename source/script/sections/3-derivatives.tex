@@ -112,7 +112,7 @@ such that
     f'_i = \frac{\hat{f}_{i+1} - \epsilon_{i + 1} - \hat{f}_{i-1} + \epsilon_{i - 1}}{2 \Delta x} + \mathcal{O}(\Delta x^2) = \frac{\hat{f}_{i+1} - \hat{f}_{i-1}}{2 \Delta x} + \mathcal{O}(\Delta x^2) + \frac{\epsilon_{i - 1} - \epsilon_{i + 1}}{2\Delta x}
 \end{equation}
 
-where by our assumption $\epsilon_{i - 1} - \epsilon_{i + 1} \leq 2\epsilon_\text{mach}$
+where by our assumption $|\epsilon_{i - 1} - \epsilon_{i + 1}| \leq 2\epsilon_\text{mach}$
 
 \begin{equation}
     \underbrace{f'_i}_{\text{exact derivative}} = \underbrace{\frac{\hat{f}_{i+1} - \hat{f}_{i-1}}{2 \Delta x}}_{\text{finite difference}} + \underbrace{\mathcal{O}(\Delta x^2)}_{\text{truncation error}} + \underbrace{\mathcal{O}(\frac{\epsilon_\text{mach}}{\Delta x})}_{\text{floating point error}}
@@ -217,10 +217,10 @@ scalar loss (e.g. for optimization) or computing a linear response (e.g. in sens
 does not need to be materialized.}
 
 \begin{itemize}
-    \item for a scalar loss $J(\vec{x}) = L(\vec{f}(\vec{x}))$, $J,L: \mathbb{R}^N \to \mathbb{R}$, the
+    \item for a scalar loss $C(\vec{x}) = L(\vec{f}(\vec{x}))$, $C,L: \mathbb{R}^N \to \mathbb{R}$, the
     gradient is given via the chain rule as
     \begin{equation}
-        \vec{\nabla} L(\vec{x}) = \mat{J}_\vec{f}(\vec{x})^T \vec{\nabla} J(\vec{x}) = \mat{J}^T_{\vec{g}_1}(\vec{x}) \mat{J}^T_{\vec{g}_2}(\vec{g}_1(\vec{x}))  \cdots \mat{J}_{\vec{g}_m}^T(\vec{g}_{m-1}(\cdots(g_1(\vec{x})))) \vec{\nabla} J(\vec{g}_{m}(\cdots(g_1(\vec{x}))))
+        \vec{\nabla} C(\vec{x}) = \mat{J}_\vec{f}(\vec{x})^T \vec{\nabla} L(\vec{f}(\vec{x})) = \mat{J}^T_{\vec{g}_1}(\vec{x}) \mat{J}^T_{\vec{g}_2}(\vec{g}_1(\vec{x}))  \cdots \mat{J}_{\vec{g}_m}^T(\vec{g}_{m-1}(\cdots(g_1(\vec{x})))) \vec{\nabla} L(\vec{g}_{m}(\cdots(g_1(\vec{x}))))
     \end{equation}
     which can be calculated via $m$ Jacobian-transposed vector products (each of cost $N^2$), 
     also called vector Jacobian products ($(J^T v)^T =v^T J$) (VJP); note that the chain of VJPs is calculated
@@ -244,7 +244,7 @@ More generally
     \item the VJP calculates how a perturbation in the output space projects back to perturbations in the input coordinates
 \end{itemize}
 
-The calculation of the JVP (the gradient) for the simple example from before is shown in Fig. \ref{fig:simple_backward}.
+The calculation of the VJP (the gradient) for the simple example from before is shown in Fig. \ref{fig:simple_backward}.
 
 % simple-backward.pdf
 \begin{figure}[!htb]

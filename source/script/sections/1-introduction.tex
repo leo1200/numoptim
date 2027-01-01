@@ -17,7 +17,7 @@ formulate them mathematically in terms of
 \begin{itemize}
     \item defining a parameter space $\Theta$ and an objective $L: \Theta \to \mathbb{R}$, $L(\theta)$ might 
     for instance measure the time a certain flight route $\theta$ takes
-    \item possibly formulating equality constraints $h_j(\theta) = 0$ and inequality constraints $g_i(\theta) \leq 0$, in our 
+    \item possibly formulating equality constraints $h_i(\theta) = 0$ and inequality constraints $g_j(\theta) \geq 0$, in our 
     flight route example an inequality constraint might for instance be a minimum distance to other aircraft
 \end{itemize}
 Once we have the problem formulation, we seek an appropriate optimization strategy to 
@@ -52,7 +52,7 @@ by completing the square, one finds $x_{\pm} = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a
     x_{\pm} = \frac{\pm \sqrt{4 \cdot 3 \cdot 3}}{6} = \pm 1
 \end{equation}
 
-$x_+ = 1$ is a local minimum by $L_\text{easy}''(x_+) = 6 > 0$ and $x_{-}$ a local maximum.
+$x_+ = 1$ is a local minimum by $L_\text{easy}''(x_+) = 6 > 0$ and $x_{-}$ a local maximum (lies on the boundary here).
 We then calculate the function values at the local minimum ($L_\text{easy}(x_+) = -4$) and the boundaries of our domain
 ($L_\text{easy}(-1) = 0$, $L_\text{easy}(2) = 0$) such by comparison, $x_+$ is the absolute minimum of $L_\text{easy}$ on $[-1, 2]$.
 
@@ -84,8 +84,7 @@ and generally $L'$ will not be a polynomial at all, as illustrated by the contou
     \label{fig:pond_and_trench}
 \end{figure}
 
-As a demonstration problem in the course, we will try to find the absolute minimum of a
-modified \textit{Himmelblau} function, given by 
+As a further example consider the modified \textit{Himmelblau} function, given by 
 
 \begin{equation}
     \label{eq:himmelblau}

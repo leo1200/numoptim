@@ -42,7 +42,7 @@ local minima in constrained optimization.
 \bluebox{\textbf{Local minima in constrained optimization:} A vector $\vec{\theta}^*$ is called a \textbf{local minimum}
 of $L(\theta)$ on the feasible set $\Omega$ if $\vec{\theta}^* \in \Omega$ and there is a neighborhood $\mathcal{N}$
 of $\vec{\theta}^*$ such that $L(\vec{\theta}^*) \leq L(\vec{\theta})$ for $x \in \mathcal{N} \cap \Omega$.
-If $L(\vec{\theta}^*) < L(\vec{\theta})$ for $x \in \mathcal{N} \cap \Omega$ we speak of a strict local minimum.}
+If $L(\vec{\theta}^*) < L(\vec{\theta})$ for $\vec{\theta} \in (\mathcal{N} \cap \Omega) \setminus \{ \vec{\theta}^* \}$ we speak of a strict local minimum.}
 
 Later, we get to know SQP methods for solving constrained optimization problems.
 
@@ -180,6 +180,7 @@ $g(x) > 0$, it needs to be positive not zero to first order. Therefore, there
 exists a feasible step $\vec{s}$ if 
 
 \begin{equation}
+    \label{eq:feasible_step_condition}
     \exists \vec{s}: \quad \vec{s}^T \vec{\nabla} g(\vec{\theta}) \geq 0, \quad \vec{s}^T \vec{\nabla} L(\vec{\theta}) < 0
 \end{equation}
 
@@ -196,7 +197,7 @@ Namely, the condition for local minima is
 $-\vec{\nabla} L(\vec{\theta})$, not violating the constraint means 
 moving along $\vec{\nabla} g(\vec{\theta})$. When $\vec{\nabla} L(\vec{\theta})$
 and $\vec{\nabla} g(\vec{\theta})$ are parallel (not antiparallel) this is impossible.
-The possible step directions allowed by Eq. \ref{eq:ineq_necessary} are illustrated
+The possible step directions allowed by Eq. \ref{eq:feasible_step_condition} are illustrated
 in Fig. \ref{fig:feasible_ineq}.
 
 \begin{figure}[!htb]
@@ -334,12 +335,12 @@ LICQ ensures that the linear approximation to the feasible set correctly respres
 
 \bluebox{\textbf{KKT conditions}: Consider the objective function $L(\vec{\theta})$
 with equality constraints $h_i(\vec{\theta}) = 0, i \in \mathcal{E}$ and inequality
-constraints $g_j(\vec{\theta}) > 0, j \in \mathcal{I}$.
+constraints $g_j(\vec{\theta}) \geq 0, j \in \mathcal{I}$.
 
 We can formulate the Lagrangian
 
 \begin{equation}
-    \mathcal{L}(\vec{\theta}, \vec{\lambda}) = L(\vec{\theta}) - \sum_{i\in \mathcal{E}} \lambda_i h_i(\vec{\theta}) - \sum_{j\in \mathcal{I}} \lambda_j h_j(\vec{\theta}), \quad \vec{\lambda} = (\{ \lambda_i \}_{i \in \mathcal{E}} \cup \{ \lambda_j \}_{j \in \mathcal{I}}) 
+    \mathcal{L}(\vec{\theta}, \vec{\lambda}) = L(\vec{\theta}) - \sum_{i\in \mathcal{E}} \lambda_i h_i(\vec{\theta}) - \sum_{j\in \mathcal{I}} \lambda_j g_j(\vec{\theta}), \quad \vec{\lambda} = (\{ \lambda_i \}_{i \in \mathcal{E}} \cup \{ \lambda_j \}_{j \in \mathcal{I}}) 
 \end{equation}
 
 Suppose that $\vec{\theta}^*$ is a local minimum, the functions $L,h_i,g_j$ are continuously differentiable
@@ -380,7 +381,7 @@ is a local minimum if (sufficient condition) the Hessian there is positive defin
 One can intuitively see this from the second order Taylor expansion
 at the stationary point
 \begin{equation}
-    L(\vec{\theta}^* + \vec{s}) = L(\vec{\theta}^*) + \vec{s}^T \vec{\nabla} L(\vec{\theta}^*) + \vec{s}^{\mathsf T} \mat{H}_L(\vec{\theta}^*) \vec{s} + \mathcal{O}(||\vec{s}||^3) = L(\vec{\theta}^*) + \vec{s}^{\mathsf T} \mat{H}_L(\vec{\theta}^*) \vec{s} + \mathcal{O}(||\vec{s}||^3)
+    L(\vec{\theta}^* + \vec{s}) = L(\vec{\theta}^*) + \vec{s}^T \vec{\nabla} L(\vec{\theta}^*) + \frac{1}{2}\vec{s}^{\mathsf T} \mat{H}_L(\vec{\theta}^*) \vec{s} + \mathcal{O}(||\vec{s}||^3) = L(\vec{\theta}^*) + \frac{1}{2}\vec{s}^{\mathsf T} \mat{H}_L(\vec{\theta}^*) \vec{s} + \mathcal{O}(||\vec{s}||^3)
 \end{equation}
 - no matter in what direction $\vec{s}$ we go, to second order, the objective function increases such that 
 we must be in a local minimum.
@@ -415,7 +416,7 @@ the objective behaves}.
 
 Where the constraint terms in the Lagrangian do not change to first order, so on the critical
 cone $\mathcal{C}(\vec{\theta}^*,\vec{\lambda}^*)$ as defined, second order information needs
-to decide. This is captured in the following second-order necessary conditions.
+to decide. This is captured in the following second-order sufficient conditions.
 
 \bluebox{\textbf{Second order sufficient conditions:} Suppose that for a feasible 
 point $\vec{\theta}^* \in \mathbb{R}^n$ there is a Lagrange multiplier vector
@@ -424,7 +425,7 @@ $\vec{\lambda}^*$ such that the KKT conditions are satisfied. Suppose that
     \vec{s}^T \mat{H}_\mathcal{L}(\vec{\theta}^*, \vec{\lambda}^*) \vec{s} > 0, \quad \text{for all} \, \vec{s} \in \mathcal{C}(\vec{\theta}^*,\vec{\lambda}^*) \setminus \{0\}
 \end{equation}
 where $\mat{H}_\mathcal{L}(\vec{\theta}^*, \vec{\lambda}^*)$ is the Hessian of the Lagrangian $\mathcal{L}$ with
-respect to $\vec{\theta}$, then $\vec{x}^*$ is a strict local minimum of the objective $L$.
+respect to $\vec{\theta}$, then $\vec{\theta}^*$ is a strict local minimum of the constrained problem.
 }
 
 See Theorem 12.6 in \cite{Nocedal2006} for a formal proof.

@@ -298,7 +298,7 @@ with Gaussian elimination we yield
 breaking down for $\epsilon = 0$ and leading 
 to cancellation for small $\epsilon$.
 
-\greenbox{\textbf{Idea:} We exchange rows (and columns) to minimize $m_{ik}$ at the $k$-th
+\greenbox{\textbf{Idea:} We exchange rows (and columns) to minimize $|m_{ik}|$ at the $k$-th
 stage of Gaussian elimination. For instance
 \begin{equation}
         \begin{pNiceArray}{cc|c}[margin]
@@ -313,7 +313,7 @@ stage of Gaussian elimination. For instance
     \rightarrow
     \begin{pNiceArray}{cc|c}[margin]
         1 & 1 & 2 \\
-        0 & 1 - \epsilon & 1 - \epsilon
+        0 & 1 - \epsilon & 1 - 2\epsilon
     \end{pNiceArray}
 \end{equation}
 is unproblematic.
@@ -324,10 +324,10 @@ $k$-th and $r$-th row, where
 \begin{equation}
     r = \argmax_{k \leq i \leq n} |a_{ik}^{(k)}|
 \end{equation}
-such that $m_{ik} < 1, i=k+1, ..., n$.
+such that $|m_{ik}| \leq 1, i=k+1, ..., n$.
 }
 
-One can also combine row and column swaps to minimize $m_{ik}$ further (\textit{complete pivoting}) but this
+One can also combine row and column swaps to minimize $|m_{ik}|$ further (\textit{complete pivoting}) but this
 requires $\mathcal{O}(n^3)$ comparison operations in total compared to the $\mathcal{O}(n^2)$ comparison operations 
 of partial pivoting.
 
