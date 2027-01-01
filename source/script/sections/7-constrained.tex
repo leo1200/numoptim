@@ -432,6 +432,7 @@ See Theorem 12.6 in \cite{Nocedal2006} for a formal proof.
 % Do more practical version in the exercises?
 
 \subsection{Quadratic programming}
+\label{sec:quadratic_programming}
 
 Important special cases of constrained optimization are linear and quadratic programming.\footnote{\textit{Programming}
 here comes from \textit{plan} or \textit{schedule} rather than writing computer code in a specific programming
@@ -543,55 +544,123 @@ structure of the KKT system (see Sec. 16.2 in \cite{Nocedal2006}).
 
 \subsubsection{Inequality-constrained convex quadratic programs}
 
-Consider we would know which constraints were active
+Suppose we knew which constraints were active
 at the solution vector. Then we could simply solve the equality-constrained problem on the
 active set, treating the active inequality constraints like equality constraints. However, we
 don't know which inequality constraints are in the active set at the solution. Active-set methods
-therefore iteratively update an estimate to the solution and a working set consisting of equality constraints
+therefore iteratively update an estimate of the solution and a working set consisting of equality constraints
 and some active inequality constraints.
 
-Consider we start at some feasible estimate $\vec{\theta}_k$. We might initialize the working set $\mathcal{W}$
-with all equality constraints and all inequality constraints active at $\vec{\theta}_k$. Over the course
+Consider we start at some feasible estimate $\vec{\theta}_0$. We might initialize the working set $\mathcal{W}$
+with all equality constraints and a linearly independent subset of the inequality constraints active at $\vec{\theta}_0$. Over the course
 of multiple iterations we want to remove unnecessary constraints from the working set and add missing ones.
 
-We start by solving the equality-constrained subproblem on the working set and obtain a vector $\vec{p}$ which would get 
+We start by solving KKT conditions of the equality constrained subproblem
+
+\begin{equation}
+    \begin{gathered}
+            \vec{\nabla}_\vec{\theta} \mathcal{L}(\vec{\theta},\vec{\lambda}) = \mat{G} \vec{\theta} + \vec{k} - \sum_{i \in \mathcal{W}} \lambda_i \vec{a}_i, \quad \vec{\nabla}_\vec{\theta} \mathcal{L}(\vec{\theta}_k + \vec{p},\vec{\lambda}^*) = \vec{0}, \\
+            \vec{a}_i^T (\vec{\theta}_k + \vec{p}) - b_i = \underbrace{\vec{a}_i^T \vec{\theta}_k - b_i}_{=0 \, \text{as} \, i \in \mathcal{W} \, \text{is active at} \, \vec{\theta}_k} + \vec{a}_i^T\vec{p} = 0, \quad i \in \mathcal{W}
+    \end{gathered}
+\end{equation}
+
+on the working set and obtain a vector $\vec{p}$ which would get 
 us to the solution on the working set. This leads to two core challenges.
 First, the step $\vec{p}$ might lead us to violate previously inactive inequality constraints. And second, we now solve
-an equality-constrained problem which will never inactivate inequality constraints (i.e. move to $g(\vec{\theta})>0$),
-but not all inequality constraints might be in the active set at the solution.
+an equality-constrained problem which will never inactivate inequality constraints from the working set(i.e. move to $g(\vec{\theta})>0$),
+but not all inequality constraints in the working set might be in the active set at the solution.
 
 Regarding the first challenge, we scale the step
-to $\alpha\vec{p}$ with $\alpha \in [0, 1]$ chosen as large as possible such that we remain on the feasible domain and (if $\alpha < 1$)
-add the constraint which most limited $\alpha$ to our working set. Under linear constraints, 
-$\vec{\theta}_k + \alpha\vec{p}$ still fulfills all constraints, such that the second challenge remains intact. But note, that
+to $\alpha\vec{p}$ with $\alpha \in [0, 1]$ chosen as large as possible such that we remain on the feasible domain. Namely,
+
+\begin{equation}
+    \vec{a}_i^T (\vec{\theta}_k + \alpha \vec{p}) - b_i \geq 0 \quad \forall i \notin \mathcal{W}
+    \implies
+    \alpha = \min\left(1, \min_{i \notin \mathcal{W},\, \vec{a}_i^T \vec{p} < 0}
+    \frac{b_i - \vec{a}_i^T \vec{\theta}_k}{\vec{a}_i^T \vec{p}}\right).
+\end{equation}
+
+If $\alpha < 1$, we add the constraint which most limited $\alpha$ to our working set
+
+Under linear constraints, 
+at $\vec{\theta}_k + \alpha\vec{p}$ all constraints in the working set remain active, such that the second challenge remains. But note that
 for $\alpha < 1$ we do not move to the solution of the equality-constrained problem and the Lagrange multipliers found do not apply
 (we are not at a solution after all).
 
 Regarding the second challenge, we need a strategy to drop active inequality constraints from the working set. We will do so based 
-on the Lagrange multipliers which are only valid when $\alpha = 1$, or equivalently $\vec{p} = 0$ in the subsequent solve.
+on the Lagrange multipliers which are only valid when $\alpha = 1$, or equivalently $\vec{p} = \vec{0}$ in the subsequent solve.
 
-Consider $\vec{p} = 0$, then there are two options:
+Consider $\vec{p} = \vec{0}$, then there are two options:
 
 \begin{enumerate}
-    \item all inequality constraints in the working set have a positive Lagrange multiplier, then we have found the solution we are searching for
+    \item all inequality constraints in the working set have a nonnegative Lagrange multiplier, then we have found the solution we are searching for
     \item there are inequality constraints with negative Lagrange multiplier, then we need to remove an inequality constraint from the working set
 \end{enumerate}
 
 But which inequality constraint should we remove? Consider we remove an inequality constraint with $\lambda_j < 0$ from the
-working set, $\mathcal{W}' = \mathcal{W} \\ \{j\}$. Then the new search direction $\vec{p}'$ is on the feasible side of 
-the constraints $j$. We can see this from writing down the stationary condition ($\vec{\nabla}_\vec{\theta} \mathcal{L} = 0$)
-for $\mathcal{W}$ and $\mathcal{W}'$:
+working set, $\mathcal{W}' = \mathcal{W} \setminus \{j\}$. Then the new search direction $\vec{p}'$ is on the feasible side of 
+the constraint $j$. We can see this from writing down the stationarity condition ($\vec{\nabla}_\vec{\theta} \mathcal{L} = \vec{0}$)
+for $\mathcal{W}$ and $\mathcal{W}'$ (as $\vec{p}=0$, $\vec{\theta}_k$ is already stationary) as well as the equality constraint:
 
-TODO
+\begin{equation}
+    \begin{rcases}
+        \vec{\nabla} L(\vec{\theta}_k) = \mat{G} \vec{\theta}_k + \vec{k} = \sum_{i \in \mathcal{W}} \lambda_i \vec{a}_i, \\
+        \vec{\nabla} L(\vec{\theta}_k + \vec{p}') = \mat{G} (\vec{\theta}_k + \vec{p}') + \vec{k} = \sum_{i \in \mathcal{W} \setminus \{j\}} \lambda_i' \vec{a}_i, \\
+        \vec{p}'^T \vec{a}_i = 0, \quad i \in \mathcal{W} \setminus \{j\}
+    \end{rcases} \implies 
+    \begin{cases}
+        \vec{p}'^T \mat{G} \vec{p}' = -\vec{p}'^T \lambda_j \vec{a}_j \implies \vec{p}'^T \vec{a}_j = \frac{\vec{p}'^T \mat{G} \vec{p}'}{-\lambda_j} \\
+        \vec{p}'^T \vec{\nabla} L(\vec{\theta}_k) = \lambda_j \vec{p}'^T \vec{a}_j
+    \end{cases}
+\end{equation}
 
-Dropping one inequality constraint with negative
-Lagrange multiplier from the working set alone still has the new search direction move to the feasible side of this constraint but would enable
-progress on the objective.
+As $\lambda_j < 0$ and $\mat{G}$ is positive semidefinite by assumption (the quadratic program is convex), $\vec{p}'^T \vec{a}_j \geq 0$ so we remain on the feasible side of the constraint.
+This additionally means that $\vec{p}'^T \vec{\nabla} L(\vec{\theta}_k) \leq 0$, i.e. removing the constraint enables progress on the objective.
 
-
-We therefore typically remove the inequality constraint with most negative Lagrange 
-multiplier from the working set once we have reached $\vec{p} = 0$. When at $\vec{p} = \vec{0}$ no Lagrange multiplier of an inequality
-constraint is negative, we have found our solution.
+We typically remove the inequality constraint with most negative Lagrange 
+multiplier from the working set once we have reached $\vec{p} = \vec{0}$.
 
 \subsection{Sequential quadratic programming for solving constrained optimization problems}
 
+We have discussed quadratic programs with equality and inequality constraints --- but how 
+do we go about general constrained optimization tasks? Remember how we derived Newton
+optimization in unconstrained optimization: first, as Newton's root-finding method applied 
+to the stationarity condition $\vec{\nabla} L = \vec{0}$ and second,
+as an iterative method where one moves to the minimum of a local quadratic approximation
+in each iteration.
+
+Much of this carries over to the constrained case.
+
+\begin{itemize}
+    \item In case of only equality constraints, the KKT conditions are a root-finding problem which we can solve with Newton's method.
+    \item In general, we can locally approximate the nonlinear program by a quadratic program and solve it with the methods introduced in Sec.~\ref{sec:quadratic_programming}.
+\end{itemize}
+
+Here we take the second, more general route. Starting from the nonlinear program
+
+\begin{equation}
+    \min_{\vec{\theta} \in \mathbb{R}^n} L(\vec{\theta}) \quad \text{subject to} \quad \begin{cases}
+        h_i(\vec{\theta}) = 0, &i \in \mathcal{E} \\
+        g_j(\vec{\theta}) \geq 0, &j \in \mathcal{I}
+    \end{cases}
+\end{equation}
+
+at the current iterate $(\vec{\theta}_k, \vec{\lambda}_k)$ we build a quadratic model of the objective
+and linearize the equality and inequality constraints
+
+\begin{equation}
+    \begin{gathered}
+        \min_{\vec{p} \in \mathbb{R}^n} L(\vec{\theta}_k) + \vec{\nabla} L(\vec{\theta}_k)^T \vec{p} + \frac{1}{2} \vec{p}^T \mat{H}_\mathcal{L}(\vec{\theta}_k, \vec{\lambda}_k) \vec{p} \\
+        \text{subject to} \quad \begin{cases}
+        \vec{\nabla} h_i(\vec{\theta}_k)^T \vec{p} +  h_i(\vec{\theta}_k) = 0, &i \in \mathcal{E} \\
+        \vec{\nabla} g_j(\vec{\theta}_k)^T \vec{p} +  g_j(\vec{\theta}_k) \geq 0, &j \in \mathcal{I}
+    \end{cases}
+    \end{gathered}
+\end{equation}
+
+We then find $\vec{p}$ by solving the quadratic program and move to $(\vec{\theta}_k + \vec{p},\vec{\lambda}_{k+1})$
+where $\vec{\lambda}_{k+1}$ is the Lagrange multiplier vector from the quadratic programs solution.
+Note that $\mat{H}_\mathcal{L}(\vec{\theta}_k,\vec{\lambda}_k)$ is the Hessian of the Lagrangian with respect 
+to $\vec{\theta}$, not the Hessian of our objective, to account
+for the curvature in the constraints (we approximate the constrained nonlinear program).
+For details and guarantees see Chapter 18 in \cite{Nocedal2006}.
